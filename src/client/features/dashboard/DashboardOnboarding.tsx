@@ -15,6 +15,7 @@ import type { DashboardActivation } from "@/server/features/dashboard/services/D
 import type { DashboardSetupStep } from "@/types/schemas/dashboard";
 import { getStepStatus, getVisibleSteps } from "./dashboardSteps";
 import { DashboardSetupAction } from "./DashboardSetupAction";
+import { ProgressCount } from "@/client/components/pine/ProgressCount";
 
 /**
  * What to do next: the setup steps still open, each with its action inline.
@@ -68,17 +69,11 @@ export function DashboardOnboarding({
           </p>
         </div>
         <div className="o-dash-progress-sum">
-          <span className="o-tnum">
-            {completed.length} of {steps.length} done
-          </span>
-          <span className="o-dash-pips" aria-hidden>
-            {steps.map((step, index) => (
-              <i
-                key={step.id}
-                data-state={index < completed.length ? "done" : undefined}
-              />
-            ))}
-          </span>
+          <ProgressCount
+            done={completed.length}
+            total={steps.length}
+            label="done"
+          />
         </div>
       </header>
       <Accordion.Root

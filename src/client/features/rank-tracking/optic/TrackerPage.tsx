@@ -41,6 +41,7 @@ import {
 import { OverviewPanel } from "./OverviewPanel";
 import { COMPARE_LABEL, type Device } from "./positions";
 import { ControlBar, OverviewSkeleton, TrackerHead } from "./TrackerChrome";
+import { TrackerSubtitle } from "./TrackerSubtitle";
 import {
   useKeywordsAdded,
   useKeywordView,
@@ -192,6 +193,9 @@ export function TrackerPage({
             configs={configs}
             projectId={projectId}
             onEdit={onEdit}
+            description={
+              <TrackerSubtitle config={config} rows={allRows} device={device} />
+            }
             // An empty tracker's table offers the same action as its primary.
             onAdd={
               status === "ready" && allRows.length === 0
@@ -292,6 +296,8 @@ export function TrackerPage({
                 since={since}
                 costUsd={costEstimate?.costUsd}
                 hasHistory={historyAvailable}
+                // Known once the checks load: one check has no trend to draw.
+                singleCheck={matrixCells !== undefined && !historyAvailable}
                 onOpenKeyword={setHistoryRow}
               />
             ) : null}

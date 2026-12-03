@@ -193,8 +193,14 @@ export function TrackingOverview({
             <div className="o-chart-empty av-chart-empty">
               The trend isn't available right now.
             </div>
-          ) : points.length ? (
+          ) : points.length > 1 ? (
             <VisibilityChart points={points} />
+          ) : points.length === 1 ? (
+            // One run draws a dot, not a trend: one line until there are two.
+            <p className="pl-one-line">
+              One run in this period, on {aiDay(points[0].time)}. The trend
+              shows from the second run.
+            </p>
           ) : (
             <div className="o-chart-empty av-chart-empty">
               {collecting
@@ -280,11 +286,7 @@ function Metric({
         ) : (
           <>
             <span className="o-v">{value}%</span>
-            {compared ? (
-              <Delta change={change?.change ?? null} />
-            ) : (
-              <span className="o-u">no earlier period</span>
-            )}
+            {compared ? <Delta change={change?.change ?? null} /> : null}
           </>
         )}
       </dd>

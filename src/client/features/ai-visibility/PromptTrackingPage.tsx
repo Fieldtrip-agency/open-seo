@@ -40,9 +40,9 @@ import {
   RunNotices,
   shareOfVoice,
   RunNowAction,
-  StatusLine,
   TrackingSkeleton,
 } from "./TrackingParts";
+import { TrackingSubtitle } from "./TrackingSubtitle";
 import { TrackingScheduleSummary } from "./TrackingScheduleSummary";
 import { PromptEditor, TrackerPatchReview } from "./TrackerPatchReview";
 import {
@@ -209,11 +209,11 @@ function PromptTrackingContent({
           <PageHead
             title="Prompt Tracking"
             description={
-              state.configured ? (
-                <StatusLine run={liveRun} tracker={tracker} />
-              ) : (
-                DESCRIPTION
-              )
+              <TrackingSubtitle
+                projectId={projectId}
+                state={state}
+                run={liveRun}
+              />
             }
             actions={
               state.configured ? (

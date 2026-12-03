@@ -1,5 +1,5 @@
 import { shortDate } from "./positions";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   CheckIcon,
@@ -43,18 +43,21 @@ export function TrackerHead({
   projectId,
   onEdit,
   onAdd,
+  description,
 }: {
   config: RankTrackingConfig;
   configs: RankTrackingConfig[];
   projectId: string;
   onEdit: () => void;
   onAdd?: () => void;
+  description?: ReactNode;
 }) {
   const navigate = useNavigate();
   const others = configs.filter((other) => other.isActive);
   return (
     <PageHead
       parent={<RankTrackingCrumb projectId={projectId} />}
+      description={description}
       title={
         others.length > 1 ? (
           <DropdownMenu>

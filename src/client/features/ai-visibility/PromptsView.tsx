@@ -78,7 +78,7 @@ export function PromptsView({
   ).length;
 
   return (
-    <Panel className="o-results av-view" labelledBy="av-view-title">
+    <Panel className="o-results av-view pl-lift" labelledBy="av-view-title">
       <header className="o-res-head">
         <h2 className="o-sr" id="av-view-title">
           Tracked prompts

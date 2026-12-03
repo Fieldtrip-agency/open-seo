@@ -155,6 +155,7 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
       <form.Form>
         <Section
           title="General"
+          className="pl-lift"
           footer={
             <>
               <form.Subscribe selector={(state) => state.values.name}>
@@ -335,7 +336,7 @@ function ArchiveSection({
   });
 
   return (
-    <Section title="Archive">
+    <Section title="Archive" className="pl-recessed">
       <Row
         label="Archive this project"
         description={

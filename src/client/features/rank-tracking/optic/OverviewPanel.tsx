@@ -45,6 +45,7 @@ export function OverviewPanel({
   since,
   costUsd,
   hasHistory,
+  singleCheck = false,
   onOpenKeyword,
 }: {
   config: RankTrackingConfig;
@@ -56,6 +57,8 @@ export function OverviewPanel({
   costUsd: number | undefined;
   /** At least two checks on this device. */
   hasHistory: boolean;
+  /** Exactly one check: the chart and the moves fold into one line (CSS). */
+  singleCheck?: boolean;
   onOpenKeyword: (row: RankTrackingRow) => void;
 }) {
   const summary = useMemo(() => summarize(rows, device), [rows, device]);
@@ -67,6 +70,7 @@ export function OverviewPanel({
   return (
     <section
       className="o-panel o-overview o-thick o-cast rt-overview"
+      data-single={singleCheck && summary.checked > 0 ? "" : undefined}
       aria-labelledby="rt-domain-title"
     >
       <div className="o-ov-main">

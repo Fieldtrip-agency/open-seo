@@ -208,13 +208,7 @@ function PromptTrackingContent({
         head={
           <PageHead
             title="Prompt Tracking"
-            description={
-              <TrackingSubtitle
-                projectId={projectId}
-                state={state}
-                run={liveRun}
-              />
-            }
+            description={<TrackingSubtitle state={state} run={liveRun} />}
             actions={
               state.configured ? (
                 <>

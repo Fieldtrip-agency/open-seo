@@ -247,3 +247,983 @@
 :root[data-finish="optic"] .o-cast {
   box-shadow: var(--pl-ring);
 }
+
+/* ═══════════════ Surfaces ═══════════════ */
+:root[data-finish="optic"] .o-panel {
+  border-radius: var(--o-r-panel);
+  background: var(--pl-sheet);
+  box-shadow: var(--pl-ring);
+}
+/* The one working surface on a page. In dark mode its face is lighter, so
+   its hairlines step up with it to stay visible. */
+:root[data-finish="optic"] .pl-lift,
+:root[data-finish="optic"] .o-panel.pl-lift,
+:root[data-finish="optic"] .o-area-rank-tracking .rt-keywords {
+  --pl-hair: light-dark(hsl(40 12% 91%), hsl(148 7% 18%));
+  --o-line: var(--pl-hair);
+  background: var(--pl-raised);
+  box-shadow: var(--pl-lift);
+}
+/* Secondary or private: canvas-coloured with an inset ring. */
+:root[data-finish="optic"] .pl-recessed,
+:root[data-finish="optic"] .o-panel.pl-recessed {
+  background: var(--pl-canvas);
+  box-shadow: inset 0 0 0 1px var(--pl-border);
+}
+:root[data-finish="optic"] .o-panel-title {
+  font-size: var(--o-t-md);
+  font-weight: 600;
+  letter-spacing: -0.006em;
+}
+:root[data-finish="optic"] .o-sub-title {
+  font-size: var(--o-t-sm);
+  font-weight: 600;
+  color: var(--pl-muted);
+}
+:root[data-finish="optic"] .o-hint {
+  color: var(--pl-faint);
+  font-weight: 400;
+}
+:root[data-finish="optic"] .o-trend-wrap {
+  box-shadow: inset 0 1px 0 var(--pl-hair);
+}
+:root[data-finish="optic"] .o-serp {
+  box-shadow: inset 1px 0 0 var(--pl-hair);
+}
+
+/* ═══════════════ Type and page head ═══════════════ */
+:root[data-finish="optic"] .o-page {
+  font-size: var(--o-t-sm);
+}
+:root[data-finish="optic"] .o-page-head h1,
+:root[data-finish="optic"] .o-trail h1 {
+  font-size: var(--o-t-xl);
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+:root[data-finish="optic"] .o-page-head p,
+:root[data-finish="optic"] .o-trail-desc {
+  max-width: 620px;
+  color: var(--pl-muted);
+  font-size: var(--o-t-md);
+  line-height: 1.55;
+}
+:root[data-finish="optic"] .o-page-head p b,
+:root[data-finish="optic"] .o-trail-desc b,
+:root[data-finish="optic"] .pl-sub b {
+  color: var(--pl-ink);
+  font-weight: 600;
+}
+:root[data-finish="optic"] .pl-soon {
+  color: var(--pl-pine-ink);
+  font-weight: 500;
+}
+:root[data-finish="optic"] .o-crumb-link {
+  color: var(--pl-muted);
+}
+:root[data-finish="optic"] .o-ov-head h2 {
+  font-size: var(--o-t-lg);
+  line-height: 26px;
+  letter-spacing: -0.012em;
+}
+
+/* ═══════════════ Buttons ═══════════════ */
+:root[data-finish="optic"] .o-btn {
+  height: var(--o-h-md);
+  padding: 0 14px;
+  gap: 7px;
+  border-radius: var(--o-r-ctl);
+  font-weight: 500;
+  text-shadow: none;
+  filter: none;
+  transition:
+    background-color var(--pl-fast) var(--pl-ease),
+    color var(--pl-fast) var(--pl-ease),
+    box-shadow var(--pl-fast) var(--pl-ease),
+    transform var(--pl-fast) var(--pl-ease);
+}
+:root[data-finish="optic"] .o-btn.o-sm {
+  height: var(--o-h-sm);
+  padding: 0 10px;
+  border-radius: var(--o-r-ctl);
+}
+:root[data-finish="optic"] .o-btn.o-icon-btn {
+  width: var(--o-h-md);
+  padding: 0;
+}
+:root[data-finish="optic"] .o-btn.o-icon-btn.o-sm {
+  width: var(--o-h-sm);
+}
+:root[data-finish="optic"] .o-btn:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.99);
+}
+:root[data-finish="optic"] .o-btn svg {
+  color: currentColor;
+  opacity: 0.8;
+}
+:root[data-finish="optic"] .o-btn-primary {
+  background: var(--pl-pine);
+  color: #fff;
+  box-shadow: none;
+  text-shadow: none;
+}
+:root[data-finish="optic"] .o-btn-primary svg {
+  opacity: 1;
+}
+:root[data-finish="optic"] .o-btn-primary:hover:not(:disabled) {
+  background: var(--pl-pine-hover);
+  filter: none;
+}
+:root[data-finish="optic"] .o-btn-primary:disabled {
+  opacity: 0.5;
+}
+:root[data-finish="optic"] .o-btn-secondary {
+  background: var(--pl-sheet);
+  color: var(--pl-ink);
+  box-shadow: var(--pl-ring);
+}
+:root[data-finish="optic"] .o-btn-secondary:hover:not(:disabled),
+:root[data-finish="optic"] .o-btn-secondary[data-popup-open] {
+  background: var(--pl-sheet);
+  box-shadow: var(--pl-ring-hover);
+}
+:root[data-finish="optic"] .o-btn-quiet {
+  color: var(--pl-muted);
+}
+:root[data-finish="optic"] .o-btn-quiet:hover:not(:disabled),
+:root[data-finish="optic"] .o-btn-quiet[data-popup-open] {
+  background: var(--pl-hover);
+  color: var(--pl-ink);
+}
+:root[data-finish="optic"] .o-btn.o-btn-danger,
+:root[data-finish="optic"] .o-btn.o-btn-danger svg {
+  color: var(--pl-rose);
+}
+:root[data-finish="optic"] .o-btn.o-btn-destroy {
+  background: var(--pl-rose);
+  color: #fff;
+  box-shadow: none;
+  text-shadow: none;
+}
+:root[data-finish="optic"] .o-btn.o-btn-destroy:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pl-rose) 88%, #000);
+  filter: none;
+}
+:root[data-finish="optic"] .o-btn:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
+}
+:root[data-finish="optic"] .o-spin {
+  border-color: var(--o-track);
+  border-top-color: var(--pl-muted);
+}
+:root[data-finish="optic"] .o-badge {
+  background: var(--pl-track);
+  color: var(--pl-muted);
+}
+:root[data-finish="optic"] .o-kbd {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--pl-border);
+  color: var(--pl-faint);
+}
+
+/* ═══════════════ Skeletons: hair colour, no shimmer ═══════════════ */
+:root[data-finish="optic"] .o-ghost {
+  background: var(--pl-hair);
+  animation: none;
+}
+
+/* ═══════════════ Status ═══════════════ */
+:root[data-finish="optic"] .o-dot {
+  width: 7px;
+  height: 7px;
+}
+:root[data-finish="optic"] .o-band-word {
+  font-size: var(--o-t-sm);
+  font-weight: 500;
+}
+:root[data-finish="optic"] .o-band-word::before {
+  width: 7px;
+  height: 7px;
+}
+
+/* ═══════════════ Checkbox: pine fill, a 220ms tick draw ═══════════════ */
+:root[data-finish="optic"] .o-cbx span {
+  position: relative;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--o-box-edge);
+  transition:
+    background-color var(--pl-draw) var(--pl-ease),
+    box-shadow var(--pl-fast) var(--pl-ease);
+}
+:root[data-finish="optic"] .o-cbx:hover span {
+  box-shadow: inset 0 0 0 1.5px var(--pl-pine-ink);
+}
+:root[data-finish="optic"] .o-cbx input:checked + span,
+:root[data-finish="optic"] .o-cbx input:indeterminate + span {
+  background-color: var(--pl-pine);
+  box-shadow: none;
+}
+:root[data-finish="optic"] .o-cbx input:checked + span {
+  background-image: none;
+}
+:root[data-finish="optic"] .o-cbx span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.2 4.1 7.3 8 2.9' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 10px 10px no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--pl-draw) var(--pl-ease) 40ms;
+}
+:root[data-finish="optic"] .o-cbx input:checked + span::after {
+  clip-path: inset(0 0 0 0);
+}
+:root[data-finish="optic"] .o-cbx input:focus-visible + span {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
+}
+
+/* Switch: pine track when on */
+:root[data-finish="optic"] .o-switch {
+  background: var(--o-track);
+  box-shadow: none;
+}
+:root[data-finish="optic"] .o-switch[data-checked] {
+  background: var(--pl-pine);
+  box-shadow: none;
+}
+:root[data-finish="optic"] .o-switch-thumb {
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: transform var(--pl-fast) var(--pl-ease);
+}
+
+/* ═══════════════ Segmented control and tabs ═══════════════ */
+/* A soft recessed track; the active item is a flat sheet with a ring. */
+:root[data-finish="optic"] .o-seg {
+  height: var(--o-h-md);
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--pl-track);
+  box-shadow: none;
+}
+:root[data-finish="optic"] .o-seg.o-sm {
+  height: var(--o-h-sm);
+  padding: 2px;
+  border-radius: var(--o-r-ctl);
+}
+:root[data-finish="optic"] .o-seg button {
+  border-radius: 7px;
+  color: var(--pl-muted);
+  font-size: var(--o-t-sm);
+  font-weight: 500;
+  transition: color var(--pl-fast) var(--pl-ease);
+}
+:root[data-finish="optic"] .o-seg.o-sm button {
+  border-radius: var(--o-r-sm);
+  font-size: var(--o-t-xs);
+}
+:root[data-finish="optic"] .o-seg button:hover,
+:root[data-finish="optic"] .o-seg button[aria-checked="true"],
+:root[data-finish="optic"] .o-seg button[aria-selected="true"] {
+  color: var(--pl-ink);
+}
+:root[data-finish="optic"] .o-lz,
+:root[data-finish="optic"] .o-lz.o-cast {
+  background: var(--pl-seg-on);
+  box-shadow: var(--pl-ring);
+}
+:root[data-finish="optic"] .o-seg .o-lz {
+  top: 3px;
+  height: calc(100% - 6px);
+  border-radius: 7px;
+}
+:root[data-finish="optic"] .o-seg.o-sm .o-lz {
+  top: 2px;
+  height: calc(100% - 4px);
+  border-radius: var(--o-r-sm);
+}
+:root[data-finish="optic"] .o-tab:hover {
+  background: var(--pl-hover);
+}
+
+/* shadcn tabs (ui/tabs) */
+:root[data-finish="optic"] [data-slot="tabs-list"] {
+  border-radius: 10px;
+  background: var(--pl-track);
+  box-shadow: none;
+}
+:root[data-finish="optic"] [data-slot="tabs-trigger"] {
+  border-radius: 7px;
+  color: var(--pl-muted);
+  font-weight: 500;
+}
+:root[data-finish="optic"] [data-slot="tabs-trigger"][data-active],
+:root[data-finish="optic"] [data-slot="tabs-trigger"][aria-selected="true"] {
+  background: var(--pl-seg-on);
+  color: var(--pl-ink);
+  box-shadow: var(--pl-ring);
+}
+
+/* ═══════════════ Fields ═══════════════ */
+:root[data-finish="optic"] .o-field {
+  border-radius: var(--o-r-ctl);
+  background: var(--pl-sheet);
+  box-shadow: inset 0 0 0 1px var(--pl-border);
+}
+:root[data-finish="optic"] .o-field:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--pl-pine-ink),
+    0 0 0 3px color-mix(in srgb, var(--pl-pine-ink) 16%, transparent);
+}
+:root[data-finish="optic"] .o-field input::placeholder,
+:root[data-finish="optic"] .o-q textarea::placeholder {
+  color: var(--pl-faint);
+}
+/* Chip: an applied filter */
+:root[data-finish="optic"] .o-chip {
+  background: var(--pl-sheet);
+  box-shadow: var(--pl-ring);
+}
+
+/* ═══════════════ Search bar ═══════════════ */
+:root[data-finish="optic"] .o-search {
+  border-radius: var(--o-r-panel);
+  background: var(--pl-sheet);
+  box-shadow: var(--pl-ring);
+}
+:root[data-finish="optic"] .o-search.pl-lift {
+  background: var(--pl-raised);
+  box-shadow: var(--pl-lift);
+}
+:root[data-finish="optic"] .o-search-tools .o-vsep,
+:root[data-finish="optic"] .o-vsep {
+  background: var(--pl-border);
+  box-shadow: none;
+}
+:root[data-finish="optic"] .o-q > svg {
+  color: var(--pl-faint);
+}
+
+/* ═══════════════ Sidebar: blended into the canvas ═══════════════ */
+:root[data-finish="optic"] [data-slot="sidebar-group-label"] {
+  font-size: var(--o-t-xs);
+  font-weight: 500;
+  color: var(--pl-faint);
+}
+:root[data-finish="optic"] [data-slot="sidebar-menu-button"] {
+  height: 32px;
+  border-radius: var(--o-r-ctl);
+  color: var(--pl-muted);
+  transition:
+    background-color var(--pl-fast) var(--pl-ease),
+    color var(--pl-fast) var(--pl-ease);
+}
+:root[data-finish="optic"] [data-slot="sidebar-menu-button"] svg {
+  color: currentColor;
+}
+:root[data-finish="optic"] [data-slot="sidebar-menu-button"]:hover {
+  background: var(--pl-hover);
+  color: var(--pl-ink);
+}
+:root[data-finish="optic"] [data-slot="sidebar-menu-button"][data-active] {
+  background: var(--pl-seg-on);
+  color: var(--pl-ink);
+  box-shadow: var(--pl-ring);
+}
+:root[data-finish="optic"] [data-slot="sidebar-menu-button"][data-active] svg {
+  color: var(--pl-ink);
+}
+:root[data-finish="optic"]
+  [data-slot="sidebar-menu-button"][data-active]::before {
+  background: none;
+  box-shadow: none;
+}
+:root[data-finish="optic"] [data-slot="sidebar-header"] .bg-card {
+  background: var(--pl-sheet);
+  border-color: var(--pl-border);
+  box-shadow: 0 1px 2px light-dark(rgb(20 30 22 / 0.04), rgb(0 0 0 / 0.2));
+}
+:root[data-finish="optic"] [data-slot="sidebar-footer"] {
+  border-top-color: var(--pl-hair);
+}
+:root[data-finish="optic"] [data-slot="sidebar"][data-mobile] {
+  background: var(--pl-canvas);
+}
+
+/* ═══════════════ Overlays keep real drop shadows ═══════════════ */
+:root[data-finish="optic"]
+  :is(
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="combobox-content"],
+    [data-slot="select-content"],
+    [data-slot="dropdown-menu-sub-content"]
+  ),
+:root[data-finish="optic"][data-refract]
+  :is(
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="combobox-content"],
+    [data-slot="select-content"],
+    [data-slot="dropdown-menu-sub-content"]
+  )[data-glass] {
+  border-radius: var(--o-r-panel);
+  background: var(--pl-raised);
+  box-shadow: var(--pl-overlay);
+}
+:root[data-finish="optic"]
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="combobox-item"],
+    [data-slot="select-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"]
+  ) {
+  border-radius: var(--o-r-sm);
+}
+:root[data-finish="optic"]
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="combobox-item"],
+    [data-slot="select-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"]
+  )[data-highlighted] {
+  background: var(--pl-hover);
+  box-shadow: none;
+}
+:root[data-finish="optic"] [data-slot="tooltip-content"] {
+  border-radius: var(--o-r-sm);
+  background: var(--pl-ink);
+  color: var(--pl-canvas);
+}
+:root[data-finish="optic"]
+  :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]) {
+  background: var(--o-scrim);
+}
+:root[data-finish="optic"]
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  border-radius: 12px;
+  background: var(--pl-raised);
+  box-shadow: var(--pl-overlay);
+}
+:root[data-finish="optic"] [data-sonner-toast] {
+  border-radius: var(--o-r-panel) !important;
+  background: var(--pl-raised) !important;
+  box-shadow: var(--pl-overlay) !important;
+}
+
+/* ═══════════════ Metric strips: numbers, not boxes ═══════════════ */
+:root[data-finish="optic"] .o-metrics {
+  gap: 16px 48px;
+}
+:root[data-finish="optic"] .o-metric dt {
+  font-size: var(--o-t-sm);
+  line-height: 18px;
+  color: var(--pl-muted);
+}
+:root[data-finish="optic"] .o-metric .o-v {
+  font-size: var(--o-t-xl);
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-finish="optic"] .o-metric .o-u {
+  color: var(--pl-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ═══════════════ Notes: a 2px rule, no fill ═══════════════ */
+:root[data-finish="optic"] .o-notice {
+  padding: 2px 0 2px 14px;
+  border-radius: 0;
+  background: none;
+  box-shadow: inset 2px 0 0 var(--pl-amber);
+}
+:root[data-finish="optic"] .o-notice[data-tone="info"] {
+  box-shadow: inset 2px 0 0 var(--pl-pine-ink);
+}
+:root[data-finish="optic"] .o-notice[data-tone="info"] svg {
+  color: var(--pl-pine-ink);
+}
+:root[data-finish="optic"] .o-error-strip {
+  border-radius: 0;
+  background: none;
+  box-shadow: inset 2px 0 0 var(--pl-rose);
+}
+
+/* ═══════════════ Empty states: one sentence, one action ═══════════════ */
+:root[data-finish="optic"] .o-msg .o-ic,
+:root[data-finish="optic"] .o-msg .o-ic.o-warn,
+:root[data-finish="optic"] .o-msg .o-ic.o-bad {
+  width: auto;
+  height: auto;
+  margin-bottom: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--pl-faint);
+}
+:root[data-finish="optic"] .o-msg .o-ic.o-warn {
+  color: var(--pl-amber);
+}
+:root[data-finish="optic"] .o-msg .o-ic.o-bad {
+  color: var(--pl-rose);
+}
+:root[data-finish="optic"] .o-msg h3 {
+  font-size: var(--o-t-md);
+}
+:root[data-finish="optic"] .o-msg p {
+  color: var(--pl-muted);
+}
+:root[data-finish="optic"] .o-chart-empty {
+  border: 0;
+  border-radius: var(--o-r-ctl);
+  background: none;
+  box-shadow: none;
+  color: var(--pl-muted);
+}
+
+/* ═══════════════ Rows and tables ═══════════════ */
+:root[data-finish="optic"] .o-thead {
+  box-shadow: inset 0 -1px 0 var(--pl-hair);
+}
+:root[data-finish="optic"] .o-th {
+  color: var(--pl-faint);
+  font-weight: 500;
+}
+:root[data-finish="optic"] .o-th:hover,
+:root[data-finish="optic"] .o-th[aria-sort] {
+  color: var(--pl-ink);
+}
+:root[data-finish="optic"] .o-row + .o-row {
+  box-shadow: inset 0 1px 0 var(--pl-hair);
+}
+:root[data-finish="optic"] .o-tbody .o-row {
+  border-radius: 6px;
+  transition: background-color var(--pl-fast) var(--pl-ease);
+}
+:root[data-finish="optic"] .o-tbody .o-row:hover {
+  background: var(--pl-hover);
+}
+/* The hairline hides under the hover, above and below. */
+:root[data-finish="optic"] .o-tbody .o-row:hover,
+:root[data-finish="optic"] .o-tbody .o-row:hover + .o-row {
+  box-shadow: none;
+}
+:root[data-finish="optic"] .o-tbody .o-row[data-checked] {
+  background: var(--o-checked);
+}
+:root[data-finish="optic"] .o-tbody .o-row.o-row-static:hover {
+  background: none;
+}
+:root[data-finish="optic"] .o-res-head .o-count {
+  color: var(--pl-faint);
+  font-weight: 400;
+}
+
+/* ═══════════════ Legacy KD score badges: calm ═══════════════ */
+:root[data-finish="optic"] .score-badge {
+  --tw-ring-color: transparent;
+  background-color: transparent;
+}
+:root[data-finish="optic"] .score-tier-na {
+  color: var(--pl-faint);
+}
+:root[data-finish="optic"] .score-tier-1,
+:root[data-finish="optic"] .score-tier-2 {
+  color: var(--o-kd-1-text);
+}
+:root[data-finish="optic"] .score-tier-3 {
+  color: var(--o-kd-2-text);
+}
+:root[data-finish="optic"] .score-tier-4 {
+  color: var(--o-kd-3-text);
+}
+:root[data-finish="optic"] .score-tier-5,
+:root[data-finish="optic"] .score-tier-6 {
+  color: var(--o-kd-4-text);
+}
+
+/* ═══════════════ Motion ═══════════════ */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-finish="optic"] *,
+  :root[data-finish="optic"] *::before,
+  :root[data-finish="optic"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ═══════════════ Shared new pieces ═══════════════ */
+/* ProgressCount: dots up to eight steps, a ring past that, and "X of Y". */
+.pl-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pl-muted);
+  font-size: var(--o-t-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pl-progress-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.pl-progress-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pl-border);
+  transition: background-color var(--pl-draw) var(--pl-ease);
+}
+.pl-progress-dots i[data-done] {
+  background: var(--pl-ink);
+}
+.pl-progress-ring {
+  width: 16px;
+  height: 16px;
+  transform: rotate(-90deg);
+}
+.pl-progress-ring circle {
+  fill: none;
+  stroke: var(--pl-border);
+  stroke-width: 2.5;
+}
+.pl-progress-ring circle[data-done] {
+  stroke: var(--pl-ink);
+  stroke-linecap: round;
+  stroke-dasharray: calc(var(--p) * 100) 100;
+  transition: stroke-dasharray var(--pl-draw) var(--pl-ease);
+}
+/* A live subtitle: one factual sentence, at most one bold phrase. */
+:root[data-finish="optic"] .pl-sub {
+  color: var(--pl-muted);
+}
+/* Keep "next run in 2 days" and similar phrases on one line. */
+:root[data-finish="optic"] .pl-sub > span {
+  white-space: nowrap;
+}
+:root[data-finish="optic"] .pl-sub .pl-warn {
+  color: var(--pl-amber-text);
+}
+/* A chart with one point folds to one line. */
+:root[data-finish="optic"] .pl-one-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 14px var(--o-pad);
+  box-shadow: inset 0 1px 0 var(--pl-hair);
+  color: var(--pl-muted);
+}
+:root[data-finish="optic"] .o-trend-wrap .pl-one-line {
+  padding: 4px 0 0;
+  box-shadow: none;
+}
+:root[data-finish="optic"] .pl-one-line svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--pl-faint);
+}
+
+/* Trail head: the object name at title size, beside its crumb. */
+:root[data-finish="optic"] .o-trail h1 {
+  font-size: var(--o-t-lg);
+  line-height: 26px;
+  letter-spacing: -0.012em;
+}
+:root[data-finish="optic"] .o-crumbs,
+:root[data-finish="optic"] .o-crumb-link {
+  font-size: var(--o-t-md);
+}
+
+/* Keyword research and the other research pages: the search bar is the lift. */
+:root[data-finish="optic"] .o-band .o-search:not(.rt-bar) {
+  background: var(--pl-raised);
+  box-shadow: var(--pl-lift);
+}
+:root[data-finish="optic"]
+  .o-band
+  .o-search:not(.rt-bar):has(textarea:focus-visible) {
+  outline-color: var(--o-focus);
+}
+/* The start panels become plain lists on the canvas. */
+:root[data-finish="optic"] .o-start .o-panel {
+  padding: 4px 0 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-finish="optic"] .o-start {
+  gap: 40px;
+}
+
+/* ═══════════════ Dashboard ═══════════════ */
+/* Get started: compact, next step first, a ProgressCount. */
+:root[data-finish="optic"] .o-area-dashboard .o-dash-steps-head {
+  align-items: center;
+  padding: 14px var(--o-pad) 12px;
+}
+:root[data-finish="optic"] .o-area-dashboard .o-dash-steps-head p {
+  margin-top: 0;
+  color: var(--pl-muted);
+}
+:root[data-finish="optic"] .o-area-dashboard .o-dash-progress-sum {
+  padding-top: 0;
+}
+:root[data-finish="optic"] .o-area-dashboard .o-dash-step-list,
+:root[data-finish="optic"] .o-area-dashboard .o-dash-step + .o-dash-step,
+:root[data-finish="optic"] .o-area-dashboard .o-dash-step-more,
+:root[data-finish="optic"]
+  .o-area-dashboard
+  .o-dash-disclose
+  + .o-dash-disclose {
+  box-shadow: inset 0 1px 0 var(--pl-hair);
+}
+:root[data-finish="optic"] .o-area-dashboard .o-dash-step-trigger {
+  min-height: 48px;
+  padding: 6px var(--o-pad);
+}
+:root[data-finish="optic"] .o-area-dashboard .o-dash-step-ic {
+  width: 28px;
+  height: 28px;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--pl-border);
+  color: var(--pl-muted);
+}
+/* The next step leads; the ones after it are quieter. */
+:root[data-finish="optic"]
+  .o-area-dashboard
+  .o-dash-step:not(:first-child)
+  .o-dash-step-text
+  b {
+  color: var(--pl-muted);
+}
+:root[data-finish="optic"] .o-area-dashboard .o-dash-step-text small {
+  color: var(--pl-faint);
+}
+:root[data-finish="optic"] .o-area-dashboard .o-dash-step[data-open] {
+  background: none;
+}
+:root[data-finish="optic"] .o-area-dashboard .o-dash-step[data-open]::before {
+  background: var(--pl-pine-ink);
+}
+:root[data-finish="optic"] .o-area-dashboard .o-dash-step-body {
+  padding-left: calc(var(--o-pad) + 40px);
+}
+:root[data-finish="optic"] .o-area-dashboard .o-dash-disclose-t {
+  height: 40px;
+  color: var(--pl-muted);
+}
+/* Completed steps: a pine check that draws in, and a strike-through. */
+:root[data-finish="optic"] .o-area-dashboard .o-dash-done > li {
+  color: var(--pl-faint);
+  text-decoration: line-through;
+  text-decoration-color: var(--pl-faint);
+  animation: pl-strike var(--pl-draw) var(--pl-ease) both;
+}
+:root[data-finish="optic"] .o-area-dashboard .o-dash-done svg {
+  width: 16px;
+  height: 16px;
+  padding: 2px;
+  border-radius: 4px;
+  background: var(--pl-pine);
+  color: #fff;
+  animation: pl-tick var(--pl-draw) var(--pl-ease) both;
+}
+@keyframes pl-tick {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes pl-strike {
+  from {
+    text-decoration-color: transparent;
+  }
+}
+:root[data-finish="optic"]
+  .o-area-dashboard
+  .o-dash-pips
+  > i[data-state="done"] {
+  background: var(--pl-ink);
+}
+:root[data-finish="optic"] .o-area-dashboard .o-dash-tabs {
+  height: var(--o-h-md);
+}
+
+/* ═══════════════ Rank Tracking ═══════════════ */
+:root[data-finish="optic"] .o-area-rank-tracking {
+  /* Position bands, best to worst: deep teal, teal, sand, slate. */
+  --rt-top3: var(--pl-teal-deep);
+  --rt-top10: var(--pl-teal-soft);
+  --rt-top20: var(--pl-sand);
+  --rt-below20: var(--pl-slate);
+  --rt-desktop: var(--pl-teal);
+  --rt-mobile: var(--pl-sand);
+  --rt-star: var(--pl-amber);
+}
+/* The keyword table is the page's working surface. */
+:root[data-finish="optic"] .o-area-rank-tracking .rt-keywords {
+  background: var(--pl-raised);
+  box-shadow: var(--pl-lift);
+}
+/* The control bar sits on the canvas: a toolbar, not another box. */
+:root[data-finish="optic"] .o-area-rank-tracking .o-search.rt-bar {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-finish="optic"] .o-area-rank-tracking .rt-bar .o-seg {
+  height: var(--o-h-md);
+}
+:root[data-finish="optic"] .o-area-rank-tracking .rt-bar-device {
+  height: var(--o-h-md);
+  padding-left: 0;
+}
+/* The subtitle carries the next check. */
+:root[data-finish="optic"] .o-area-rank-tracking .rt-run-next {
+  display: none;
+}
+/* One check so far: no empty chart, no empty moves, just one line. */
+:root[data-finish="optic"] .o-area-rank-tracking .rt-overview[data-single] {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-finish="optic"]
+  .o-area-rank-tracking
+  .rt-overview[data-single]
+  .rt-movers,
+:root[data-finish="optic"]
+  .o-area-rank-tracking
+  .rt-overview[data-single]
+  .o-trend-wrap
+  > :not(.rt-chart-msg) {
+  display: none;
+}
+:root[data-finish="optic"]
+  .o-area-rank-tracking
+  .rt-overview[data-single]
+  .o-trend-wrap {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+:root[data-finish="optic"]
+  .o-area-rank-tracking
+  .rt-overview[data-single]
+  .rt-chart-msg {
+  display: block;
+  height: auto;
+  min-height: 0;
+  color: var(--pl-muted);
+}
+:root[data-finish="optic"]
+  .o-area-rank-tracking
+  .rt-overview[data-single]
+  .rt-chart-msg
+  span {
+  padding: 0;
+  text-align: left;
+}
+/* SERP features: faint words joined by middots, no boxes. */
+:root[data-finish="optic"] .o-area-rank-tracking .rt-serp-tag {
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--pl-faint);
+  font-size: var(--o-t-xs);
+  font-weight: 400;
+}
+:root[data-finish="optic"]
+  .o-area-rank-tracking
+  .rt-serp-tag
+  + .rt-serp-tag::before {
+  content: "·";
+  margin-right: 3px;
+  color: var(--pl-faint);
+}
+:root[data-finish="optic"] .o-area-rank-tracking .rt-meta > span::before {
+  background: var(--pl-faint);
+}
+
+/* ═══════════════ Prompt Tracking ═══════════════ */
+:root[data-finish="optic"] .o-area-ai-visibility {
+  --av-mention: var(--pl-teal);
+  --av-citation: var(--pl-sand);
+}
+:root[data-finish="optic"] .o-area-ai-visibility .av-sched[data-on] {
+  background: var(--pl-green);
+  box-shadow: none;
+}
+:root[data-finish="optic"] .o-area-ai-visibility .av-models {
+  box-shadow: inset 1px 0 0 var(--pl-hair);
+}
+:root[data-finish="optic"] .o-area-ai-visibility .av-model-track {
+  background: var(--o-track);
+}
+:root[data-finish="optic"] .o-area-ai-visibility .av-models-list li + li {
+  box-shadow: inset 0 1px 0 var(--pl-hair);
+}
+/* One run: the chart folded to a line, so the overview is a flat strip and
+   the models sit in a row under it instead of a tall column beside it. */
+:root[data-finish="optic"]
+  .o-area-ai-visibility
+  .av-overview:has(.pl-one-line) {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-finish="optic"]
+  .o-area-ai-visibility
+  .o-trend-wrap:has(> .pl-one-line)
+  > .o-sub-head {
+  display: none;
+}
+:root[data-finish="optic"]
+  .o-area-ai-visibility
+  .o-trend-wrap:has(> .pl-one-line) {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+:root[data-finish="optic"]
+  .o-area-ai-visibility
+  .av-overview:has(.pl-one-line)
+  .av-models {
+  box-shadow: inset 0 1px 0 var(--pl-hair);
+}
+:root[data-finish="optic"]
+  .o-area-ai-visibility
+  .av-overview:has(.pl-one-line)
+  .av-models-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0 32px;
+}
+:root[data-finish="optic"]
+  .o-area-ai-visibility
+  .av-overview:has(.pl-one-line)
+  .av-models-list
+  li {
+  padding-bottom: 0;
+  box-shadow: none;
+}
+
+/* ═══════════════ Settings ═══════════════ */
+/* Archive is recessed, and its button is rose text, not a boxed button. */
+:root[data-finish="optic"] .pl-recessed .o-btn-secondary.o-btn-danger {
+  background: none;
+  box-shadow: none;
+}
+:root[data-finish="optic"]
+  .pl-recessed
+  .o-btn-secondary.o-btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pl-rose) 9%, transparent);
+  box-shadow: none;
+}

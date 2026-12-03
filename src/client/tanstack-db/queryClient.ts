@@ -1,6 +1,7 @@
 import { MutationCache, QueryClient } from "@tanstack/query-core";
 import { toast } from "sonner";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
+import { attachQueryClientPersistence } from "./persistCache";
 
 declare module "@tanstack/query-core" {
   interface Register {
@@ -29,3 +30,5 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+attachQueryClientPersistence(queryClient);

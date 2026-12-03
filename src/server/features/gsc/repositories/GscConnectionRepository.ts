@@ -2,6 +2,12 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { gscConnections } from "@/db/schema";
 import { connectorIsMember } from "@/server/features/google/connectorIsMember";
+import { singleflight, TtlLruCache } from "@/server/lib/isolate-cache";
+
+const gscConnectionCache = new TtlLruCache<GscConnection | null>({
+  maxEntries: 500,
+  defaultTtlMs: 60_000,
+});
 
 export type GscConnection = typeof gscConnections.$inferSelect;
 
@@ -10,17 +16,23 @@ export type GscConnection = typeof gscConnections.$inferSelect;
 async function getByProjectId(
   projectId: string,
 ): Promise<GscConnection | null> {
-  const rows = await db
-    .select()
-    .from(gscConnections)
-    .where(
-      and(
-        eq(gscConnections.projectId, projectId),
-        await connectorIsMember(gscConnections),
-      ),
-    )
-    .limit(1);
-  return rows[0] ?? null;
+  const cached = gscConnectionCache.get(projectId);
+  if (cached !== undefined) return cached;
+  return singleflight(`gsc-conn:${projectId}`, async () => {
+    const rows = await db
+      .select()
+      .from(gscConnections)
+      .where(
+        and(
+          eq(gscConnections.projectId, projectId),
+          await connectorIsMember(gscConnections),
+        ),
+      )
+      .limit(1);
+    const result = rows[0] ?? null;
+    gscConnectionCache.set(projectId, result);
+    return result;
+  });
 }
 
 async function upsert(input: {
@@ -54,6 +66,7 @@ async function upsert(input: {
   if (!row) {
     throw new Error("Failed to upsert gsc_connection");
   }
+  gscConnectionCache.set(input.projectId, row);
   return row;
 }
 
@@ -61,6 +74,7 @@ async function deleteByProjectId(projectId: string): Promise<void> {
   await db
     .delete(gscConnections)
     .where(eq(gscConnections.projectId, projectId));
+  gscConnectionCache.delete(projectId);
 }
 
 export const GscConnectionRepository = {

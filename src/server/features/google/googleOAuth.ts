@@ -6,6 +6,12 @@ import { account } from "@/db/schema";
 import { getAuth } from "@/lib/auth";
 import { resolveUserContextFromHeaders } from "@/middleware/ensure-user/resolve";
 import { AppError } from "@/server/lib/errors";
+import { singleflight, TtlLruCache } from "@/server/lib/isolate-cache";
+
+const googleAccessTokenCache = new TtlLruCache<string>({
+  maxEntries: 200,
+  defaultTtlMs: 5 * 60_000,
+});
 import { responseForAppError } from "@/server/lib/http-errors";
 import { getPublicOrigin } from "@/server/mcp/public-origin";
 import {
@@ -345,68 +351,90 @@ export async function getGoogleAccessToken(input: {
   providerId: string;
   accountId?: string;
 }): Promise<string> {
-  const [grant] = await db
-    .select({
-      id: account.id,
-      accessToken: account.accessToken,
-      refreshToken: account.refreshToken,
-      accessTokenExpiresAt: account.accessTokenExpiresAt,
-    })
-    .from(account)
-    .where(
-      and(
-        eq(account.userId, input.userId),
-        eq(account.providerId, input.providerId),
-        input.accountId ? eq(account.accountId, input.accountId) : undefined,
-      ),
-    )
-    .limit(1);
-  if (!grant) throw new Error(`No ${input.providerId} grant for this user.`);
-  const { encrypt, decrypt } = await tokenCrypto();
-  const expiresAt = grant.accessTokenExpiresAt?.getTime();
-  const fresh =
-    expiresAt !== undefined && expiresAt - Date.now() > ACCESS_TOKEN_SKEW_MS;
-  if (fresh && grant.accessToken) return decrypt(grant.accessToken);
-  if (!grant.refreshToken) {
-    // Google only issues a refresh token on the first consent, so a grant
-    // without one cannot recover once its access token expires. Failing here
-    // lets the GSC/GA4 clients ask for a reconnect instead of sending a dead
-    // token to Google.
-    throw new Error(
-      `The ${input.providerId} grant has expired and cannot be refreshed.`,
+  const cacheKey = `${input.providerId}:${input.userId}:${input.accountId ?? ""}`;
+  const cached = googleAccessTokenCache.get(cacheKey);
+  if (cached) return cached;
+
+  return singleflight(`google-token:${cacheKey}`, async () => {
+    const [grant] = await db
+      .select({
+        id: account.id,
+        accessToken: account.accessToken,
+        refreshToken: account.refreshToken,
+        accessTokenExpiresAt: account.accessTokenExpiresAt,
+      })
+      .from(account)
+      .where(
+        and(
+          eq(account.userId, input.userId),
+          eq(account.providerId, input.providerId),
+          input.accountId ? eq(account.accountId, input.accountId) : undefined,
+        ),
+      )
+      .limit(1);
+    if (!grant) throw new Error(`No ${input.providerId} grant for this user.`);
+    const { encrypt, decrypt } = await tokenCrypto();
+    const expiresAt = grant.accessTokenExpiresAt?.getTime();
+    const remainingMs =
+      expiresAt !== undefined
+        ? expiresAt - Date.now() - ACCESS_TOKEN_SKEW_MS
+        : 0;
+    if (remainingMs > 0 && grant.accessToken) {
+      const plaintext = await decrypt(grant.accessToken);
+      googleAccessTokenCache.set(
+        cacheKey,
+        plaintext,
+        Math.min(remainingMs, 5 * 60_000),
+      );
+      return plaintext;
+    }
+    if (!grant.refreshToken) {
+      // Google only issues a refresh token on the first consent, so a grant
+      // without one cannot recover once its access token expires. Failing here
+      // lets the GSC/GA4 clients ask for a reconnect instead of sending a dead
+      // token to Google.
+      throw new Error(
+        `The ${input.providerId} grant has expired and cannot be refreshed.`,
+      );
+    }
+    const config = await getGoogleOAuthClientConfig();
+    if (!config) {
+      throw new AppError(
+        "AUTH_CONFIG_MISSING",
+        "Google OAuth is not configured.",
+      );
+    }
+    const tokens = await fetchTokens({
+      client_id: config.clientId,
+      client_secret: config.clientSecret,
+      refresh_token: await decrypt(grant.refreshToken),
+      grant_type: "refresh_token",
+    });
+    if (!tokens) {
+      throw new Error(
+        `Google refused to refresh the ${input.providerId} grant.`,
+      );
+    }
+    const ttlMs = (tokens.expires_in ?? 3600) * 1_000;
+    await db
+      .update(account)
+      .set({
+        accessToken: await encrypt(tokens.access_token),
+        accessTokenExpiresAt: new Date(Date.now() + ttlMs),
+        // Google rarely rotates refresh tokens; keep a new one when it does.
+        ...(tokens.refresh_token
+          ? { refreshToken: await encrypt(tokens.refresh_token) }
+          : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(account.id, grant.id));
+    googleAccessTokenCache.set(
+      cacheKey,
+      tokens.access_token,
+      Math.min(Math.max(0, ttlMs - ACCESS_TOKEN_SKEW_MS), 5 * 60_000),
     );
-  }
-  const config = await getGoogleOAuthClientConfig();
-  if (!config) {
-    throw new AppError(
-      "AUTH_CONFIG_MISSING",
-      "Google OAuth is not configured.",
-    );
-  }
-  const tokens = await fetchTokens({
-    client_id: config.clientId,
-    client_secret: config.clientSecret,
-    refresh_token: await decrypt(grant.refreshToken),
-    grant_type: "refresh_token",
+    return tokens.access_token;
   });
-  if (!tokens) {
-    throw new Error(`Google refused to refresh the ${input.providerId} grant.`);
-  }
-  await db
-    .update(account)
-    .set({
-      accessToken: await encrypt(tokens.access_token),
-      accessTokenExpiresAt: new Date(
-        Date.now() + (tokens.expires_in ?? 3600) * 1_000,
-      ),
-      // Google rarely rotates refresh tokens; keep a new one when it does.
-      ...(tokens.refresh_token
-        ? { refreshToken: await encrypt(tokens.refresh_token) }
-        : {}),
-      updatedAt: new Date(),
-    })
-    .where(eq(account.id, grant.id));
-  return tokens.access_token;
 }
 
 /**
@@ -415,6 +443,7 @@ export async function getGoogleAccessToken(input: {
  * account), so callers must make sure no other stored grant still needs it.
  */
 export async function revokeGoogleToken(token: string): Promise<void> {
+  googleAccessTokenCache.clear();
   const response = await fetch(GOOGLE_REVOKE_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },

@@ -179,27 +179,24 @@ function storedStep(step: DashboardSetupStep) {
   return step === "mcp" ? AGENT_STEP_DISMISSAL : step;
 }
 
-// A dismissal made on one project applies on every project in that
-// workspace. Each row keeps the project it was made from.
-async function getDismissals(input: {
-  userId: string;
-  organizationId: string;
-  projectId: string;
-}) {
-  const [rows, project] = await Promise.all([
-    db
-      .selectDistinct({ key: dashboardStepDismissals.step })
-      .from(dashboardStepDismissals)
-      .innerJoin(projects, eq(projects.id, dashboardStepDismissals.projectId))
-      .where(
-        and(
-          eq(dashboardStepDismissals.userId, input.userId),
-          eq(projects.organizationId, input.organizationId),
-        ),
+async function getDismissalKeys(userId: string, organizationId: string) {
+  const rows = await db
+    .selectDistinct({ key: dashboardStepDismissals.step })
+    .from(dashboardStepDismissals)
+    .innerJoin(projects, eq(projects.id, dashboardStepDismissals.projectId))
+    .where(
+      and(
+        eq(dashboardStepDismissals.userId, userId),
+        eq(projects.organizationId, organizationId),
       ),
-    getProjectActivation(input.projectId),
-  ]);
-  const keys = rows.map((row) => row.key);
+    );
+  return rows.map((row) => row.key);
+}
+
+function buildDismissals(
+  keys: string[],
+  project: ProjectActivationState | null,
+) {
   const legacyAgent =
     keys.includes(LEGACY_AGENT_DISMISSAL) ||
     project?.mcpCardDismissedAt != null;
@@ -216,6 +213,20 @@ async function getDismissals(input: {
         : skippedSteps,
     agentCardDismissed: legacyAgent || keys.includes(AGENT_CARD_DISMISSAL),
   };
+}
+
+// A dismissal made on one project applies on every project in that
+// workspace. Each row keeps the project it was made from.
+async function getDismissals(input: {
+  userId: string;
+  organizationId: string;
+  projectId: string;
+}) {
+  const [keys, project] = await Promise.all([
+    getDismissalKeys(input.userId, input.organizationId),
+    getProjectActivation(input.projectId),
+  ]);
+  return buildDismissals(keys, project);
 }
 
 async function setStepDismissed(input: {
@@ -296,6 +307,8 @@ async function hasTeammate(organizationId: string) {
 }
 
 export const ActivationRepository = {
+  getDismissalKeys,
+  buildDismissals,
   getDismissals,
   setStepDismissed,
   dismissAgentCard,

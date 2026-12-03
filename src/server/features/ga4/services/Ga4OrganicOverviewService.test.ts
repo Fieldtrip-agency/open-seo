@@ -11,6 +11,8 @@ vi.mock("@/server/features/ga4/repositories/Ga4ConnectionRepository", () => ({
   Ga4ConnectionRepository: { getByProjectId: mocks.getByProjectId },
 }));
 
+vi.mock("cloudflare:workers", () => ({ env: {} }));
+
 vi.mock("@/server/lib/ga4Client", () => ({
   createGa4DataClient: () => ({ runReport: mocks.runReport }),
 }));

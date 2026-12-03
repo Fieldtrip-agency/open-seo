@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, lte, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lte, ne, sql } from "drizzle-orm";
 import { chunk } from "remeda";
 import { db } from "@/db";
 import { runBatch } from "@/db/runBatch";
@@ -105,12 +105,35 @@ const observationColumns = {
   prompt: aiPrompts.text,
   topic: aiPrompts.topic,
 };
+const observationSummaryColumns = {
+  id: aiObservations.id,
+  runId: aiObservations.runId,
+  promptId: aiObservations.promptId,
+  engine: aiObservations.engine,
+  branded: aiObservations.branded,
+  status: aiObservations.status,
+  collectedAt: aiObservations.collectedAt,
+  // Boolean projection avoids pulling hundreds of KB / MB of full answer markdown
+  // when rendering result lists, summaries, or sources.
+  hasAnswer: sql<number>`CASE WHEN ${aiObservations.answerMarkdown} IS NOT NULL AND ${aiObservations.answerMarkdown} != '' THEN 1 ELSE 0 END`,
+  error: aiObservations.error,
+  prompt: aiPrompts.text,
+  topic: aiPrompts.topic,
+};
 export type ObservationWithPrompt = ObservationRow & {
   prompt: string;
   topic: string;
 };
+export type ObservationSummaryWithPrompt = Omit<
+  ObservationRow,
+  "answerMarkdown"
+> & {
+  hasAnswer: number;
+  prompt: string;
+  topic: string;
+};
 
-/** Answers with their prompt's exact text and current topic. */
+/** Answers with their prompt's exact text and current topic (includes full markdown). */
 async function getObservations(
   runIds: string[],
   promptId?: string,
@@ -118,6 +141,29 @@ async function getObservations(
   if (!runIds.length) return [];
   return db
     .select(observationColumns)
+    .from(aiObservations)
+    .innerJoin(aiPrompts, eq(aiPrompts.id, aiObservations.promptId))
+    .where(
+      and(
+        inArray(aiObservations.runId, runIds),
+        promptId ? eq(aiObservations.promptId, promptId) : undefined,
+      ),
+    )
+    .orderBy(
+      asc(aiPrompts.topic),
+      asc(aiPrompts.text),
+      asc(aiObservations.engine),
+    );
+}
+
+/** Lightweight answer rows without the multi-KB answer_markdown text column. */
+async function getObservationSummaries(
+  runIds: string[],
+  promptId?: string,
+): Promise<ObservationSummaryWithPrompt[]> {
+  if (!runIds.length) return [];
+  return db
+    .select(observationSummaryColumns)
     .from(aiObservations)
     .innerJoin(aiPrompts, eq(aiPrompts.id, aiObservations.promptId))
     .where(
@@ -147,21 +193,33 @@ async function getObservation(id: string) {
 }
 
 async function getEvidence(observationIds: string[]) {
+  if (!observationIds.length) return { sources: [], matches: [] };
   const sources: (typeof aiSources.$inferSelect)[] = [];
   const matches: (typeof aiMatches.$inferSelect)[] = [];
-  // Keep every IN list under D1's bind limit; result sets remain bounded by run size.
-  for (let offset = 0; offset < observationIds.length; offset += 80) {
-    const ids = observationIds.slice(offset, offset + 80);
-    const [s, m] = await Promise.all([
-      db
-        .select()
-        .from(aiSources)
-        .where(inArray(aiSources.observationId, ids))
-        .orderBy(asc(aiSources.position)),
-      db.select().from(aiMatches).where(inArray(aiMatches.observationId, ids)),
-    ]);
-    sources.push(...s);
-    matches.push(...m);
+  // Keep every IN list under D1's bind limit and run up to 3 chunks (6 queries)
+  // concurrently to stay within Workers' simultaneous-subrequest budget.
+  const idChunks = chunk(observationIds, 80);
+  for (let i = 0; i < idChunks.length; i += 3) {
+    const wave = idChunks.slice(i, i + 3);
+    const waveResults = await Promise.all(
+      wave.map((ids) =>
+        Promise.all([
+          db
+            .select()
+            .from(aiSources)
+            .where(inArray(aiSources.observationId, ids))
+            .orderBy(asc(aiSources.position)),
+          db
+            .select()
+            .from(aiMatches)
+            .where(inArray(aiMatches.observationId, ids)),
+        ]),
+      ),
+    );
+    for (const [s, m] of waveResults) {
+      sources.push(...s);
+      matches.push(...m);
+    }
   }
   return { sources, matches };
 }
@@ -322,6 +380,7 @@ export const AiVisibilityRepository = {
         .returning({ id: aiRuns.id })
     ).length > 0,
   getObservations,
+  getObservationSummaries,
   getObservation,
   listAnsweredPromptIds,
   getObservationStatuses: (runIds: string[]) =>

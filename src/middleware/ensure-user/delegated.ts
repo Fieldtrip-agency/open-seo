@@ -3,12 +3,25 @@ import { user } from "@/db/schema";
 import {
   ensureDelegatedOrganizationForUser,
   ensureSharedWorkspaceOrganization,
+  SHARED_WORKSPACE_ORGANIZATION_ID,
 } from "@/server/auth/delegated-organization";
+import { singleflight, TtlLruCache } from "@/server/lib/isolate-cache";
 import { eq } from "drizzle-orm";
 import type { EnsuredUserContext } from "./types";
 
 const LOCAL_ADMIN_USER_ID = "local-admin";
 const LOCAL_ADMIN_EMAIL = "admin@localhost";
+
+// Cache ensured delegated users & workspaces in isolate memory so warm
+// Cloudflare Workers don't hit D1 on every single server function call.
+const ensuredUserCache = new TtlLruCache<string>({
+  maxEntries: 500,
+  defaultTtlMs: 5 * 60_000,
+});
+const ensuredOrgCache = new TtlLruCache<string>({
+  maxEntries: 200,
+  defaultTtlMs: 15 * 60_000,
+});
 
 // Externally-authenticated users (Cloudflare Access, local_noauth) are stored
 // in better-auth's `user` table just like hosted users — only the way we
@@ -20,50 +33,83 @@ function deriveUserName(email: string) {
 }
 
 export async function ensureUserRecord(userId: string, userEmail: string) {
-  const existing = await db.query.user.findFirst({
-    columns: { email: true },
-    where: eq(user.id, userId),
+  const cachedEmail = ensuredUserCache.get(userId);
+  if (cachedEmail === userEmail) {
+    return cachedEmail;
+  }
+
+  return singleflight(`ensure-user:${userId}:${userEmail}`, async () => {
+    const existing = await db.query.user.findFirst({
+      columns: { email: true },
+      where: eq(user.id, userId),
+    });
+
+    if (!existing) {
+      // Concurrent first-load requests can all see "no row" and race to insert
+      // the same id; onConflictDoNothing on the PK makes the losers no-ops instead
+      // of failing. Scoped to the id so a genuine email-unique collision (two
+      // distinct ids sharing an email) still surfaces loudly.
+      await db
+        .insert(user)
+        .values({
+          id: userId,
+          name: deriveUserName(userEmail),
+          email: userEmail,
+          emailVerified: true,
+        })
+        .onConflictDoNothing({ target: user.id });
+
+      ensuredUserCache.set(userId, userEmail);
+      return userEmail;
+    }
+
+    if (existing.email !== userEmail) {
+      await db
+        .update(user)
+        .set({ email: userEmail, name: deriveUserName(userEmail) })
+        .where(eq(user.id, userId));
+
+      ensuredUserCache.set(userId, userEmail);
+      return userEmail;
+    }
+
+    ensuredUserCache.set(userId, existing.email);
+    return existing.email;
   });
+}
 
-  if (!existing) {
-    // Concurrent first-load requests can all see "no row" and race to insert
-    // the same id; onConflictDoNothing on the PK makes the losers no-ops instead
-    // of failing. Scoped to the id so a genuine email-unique collision (two
-    // distinct ids sharing an email) still surfaces loudly.
-    await db
-      .insert(user)
-      .values({
-        id: userId,
-        name: deriveUserName(userEmail),
-        email: userEmail,
-        emailVerified: true,
-      })
-      .onConflictDoNothing({ target: user.id });
+async function ensureCachedSharedWorkspaceOrganization(): Promise<string> {
+  const cached = ensuredOrgCache.get(SHARED_WORKSPACE_ORGANIZATION_ID);
+  if (cached) return cached;
+  return singleflight("ensure-org:shared-workspace", async () => {
+    const orgId = await ensureSharedWorkspaceOrganization();
+    ensuredOrgCache.set(SHARED_WORKSPACE_ORGANIZATION_ID, orgId);
+    return orgId;
+  });
+}
 
-    return userEmail;
-  }
-
-  if (existing.email !== userEmail) {
-    await db
-      .update(user)
-      .set({ email: userEmail, name: deriveUserName(userEmail) })
-      .where(eq(user.id, userId));
-
-    return userEmail;
-  }
-
-  return existing.email;
+async function ensureCachedDelegatedOrganization(
+  userId: string,
+  email: string,
+): Promise<string> {
+  const cacheKey = `delegated:${userId}:${email}`;
+  const cached = ensuredOrgCache.get(cacheKey);
+  if (cached) return cached;
+  return singleflight(`ensure-org:${cacheKey}`, async () => {
+    const orgId = await ensureDelegatedOrganizationForUser(userId, email);
+    ensuredOrgCache.set(cacheKey, orgId);
+    return orgId;
+  });
 }
 
 async function resolveDelegatedContext(
   userId: string,
   userEmail: string,
 ): Promise<EnsuredUserContext> {
-  const ensuredEmail = await ensureUserRecord(userId, userEmail);
-  const organizationId = await ensureDelegatedOrganizationForUser(
-    userId,
-    ensuredEmail,
-  );
+  const [ensuredEmail, organizationId] = await Promise.all([
+    ensureUserRecord(userId, userEmail),
+    ensureCachedDelegatedOrganization(userId, userEmail),
+  ]);
 
   return {
     userId,
@@ -84,8 +130,10 @@ export async function resolveSharedWorkspaceContext(
   userId: string,
   userEmail: string,
 ): Promise<EnsuredUserContext> {
-  const ensuredEmail = await ensureUserRecord(userId, userEmail);
-  const organizationId = await ensureSharedWorkspaceOrganization();
+  const [ensuredEmail, organizationId] = await Promise.all([
+    ensureUserRecord(userId, userEmail),
+    ensureCachedSharedWorkspaceOrganization(),
+  ]);
 
   return {
     userId,

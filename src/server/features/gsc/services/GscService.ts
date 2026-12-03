@@ -27,7 +27,22 @@ import {
   GscConnectionRepository,
   type GscConnection,
 } from "@/server/features/gsc/repositories/GscConnectionRepository";
+import { z } from "zod";
 import { DashboardCacheService } from "@/server/features/dashboard/services/DashboardCacheService";
+import { buildCacheKey, readThroughSwr } from "@/server/lib/r2-cache";
+
+const GSC_PERF_FRESH_TTL_SECONDS = 2 * 60 * 60;
+const GSC_PERF_STALE_TTL_SECONDS = 24 * 60 * 60;
+
+const gscPerfRowsSchema = z.array(
+  z.object({
+    keys: z.array(z.string()).optional(),
+    clicks: z.number(),
+    impressions: z.number(),
+    ctr: z.number(),
+    position: z.number(),
+  }),
+);
 import type {
   GscSearchAnalyticsRequest,
   GscSearchAnalyticsRow,
@@ -240,11 +255,26 @@ async function getPerformance(
   if (input.rowLimit !== undefined)
     request.rowLimit = Math.max(1, Math.min(25000, input.rowLimit));
 
-  const client = createGscClient({
-    userId: connection.connectedByUserId,
-    gscAccountId: connection.gscAccountId ?? undefined,
+  const cacheKey = await buildCacheKey(
+    DashboardCacheService.gscNamespace(input.projectId, "perf"),
+    {
+      siteUrl: connection.siteUrl,
+      request,
+    },
+  );
+  const rows = await readThroughSwr({
+    key: cacheKey,
+    freshTtlSeconds: GSC_PERF_FRESH_TTL_SECONDS,
+    staleTtlSeconds: GSC_PERF_STALE_TTL_SECONDS,
+    schema: gscPerfRowsSchema,
+    load: async () => {
+      const client = createGscClient({
+        userId: connection.connectedByUserId,
+        gscAccountId: connection.gscAccountId ?? undefined,
+      });
+      return client.querySearchAnalytics(connection.siteUrl, request);
+    },
   });
-  const rows = await client.querySearchAnalytics(connection.siteUrl, request);
   return {
     siteUrl: connection.siteUrl,
     connectedBy: connection.connectedAccountEmail,

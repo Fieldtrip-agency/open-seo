@@ -8,6 +8,25 @@ import { getIssueTypePageCountsForAudit } from "@/server/features/audit/reposito
 import { Ga4ConnectionRepository } from "@/server/features/ga4/repositories/Ga4ConnectionRepository";
 import { GscConnectionRepository } from "@/server/features/gsc/repositories/GscConnectionRepository";
 import { ReportRepository } from "@/server/features/reports/repositories/ReportRepository";
+import {
+  isIsolateCacheEnabled,
+  singleflight,
+  TtlLruCache,
+} from "@/server/lib/isolate-cache";
+
+const ACTIVATION_CACHE_TTL_MS = 20_000;
+const activationCache = new TtlLruCache<DashboardActivation>({
+  maxEntries: 256,
+  defaultTtlMs: ACTIVATION_CACHE_TTL_MS,
+});
+
+function invalidateActivationCache(organizationId?: string) {
+  if (!organizationId) {
+    activationCache.clear();
+    return;
+  }
+  activationCache.deleteByPrefix(`${organizationId}:`);
+}
 
 export type DashboardActivation = {
   domain: string | null;
@@ -54,7 +73,7 @@ export type DashboardAuditSummary = {
 
 type DashboardOverview = { audit: DashboardAuditSummary | null };
 
-async function getActivation(input: {
+async function loadActivation(input: {
   userId: string;
   projectId: string;
   organizationId: string;
@@ -67,7 +86,7 @@ async function getActivation(input: {
     projectActivation,
     projectCount,
     hasTeammate,
-    dismissals,
+    dismissalKeys,
     research,
     hasAudit,
     hasSkillReport,
@@ -78,11 +97,15 @@ async function getActivation(input: {
     ActivationRepository.getProjectActivation(input.projectId),
     ProjectRepository.countProjects(input.organizationId),
     ActivationRepository.hasTeammate(input.organizationId),
-    ActivationRepository.getDismissals(input),
+    ActivationRepository.getDismissalKeys(input.userId, input.organizationId),
     ActivationRepository.getWorkspaceResearch(input.organizationId),
     AuditRepository.hasAuditInOrganization(input.organizationId),
     ReportRepository.hasSkillReportInOrganization(input.organizationId),
   ]);
+  const dismissals = ActivationRepository.buildDismissals(
+    dismissalKeys,
+    projectActivation,
+  );
 
   return {
     domain: input.domain,
@@ -105,6 +128,26 @@ async function getActivation(input: {
     hasAudit,
     hasSkillReport,
   };
+}
+
+async function getActivation(input: {
+  userId: string;
+  projectId: string;
+  organizationId: string;
+  domain: string | null;
+}): Promise<DashboardActivation> {
+  const cacheKey = `${input.organizationId}:${input.userId}:${input.projectId}:${input.domain ?? ""}`;
+  if (isIsolateCacheEnabled()) {
+    const cached = activationCache.get(cacheKey);
+    if (cached !== undefined) return cached;
+  }
+  return singleflight(`dashboard:activation:${cacheKey}`, async () => {
+    const value = await loadActivation(input);
+    if (isIsolateCacheEnabled()) {
+      activationCache.set(cacheKey, value, ACTIVATION_CACHE_TTL_MS);
+    }
+    return value;
+  });
 }
 
 async function getOverview(input: {
@@ -154,8 +197,16 @@ async function getAuditSummary(
   };
 }
 
+async function setStepDismissed(
+  input: Parameters<typeof ActivationRepository.setStepDismissed>[0],
+) {
+  await ActivationRepository.setStepDismissed(input);
+  invalidateActivationCache(input.organizationId);
+}
+
 export const DashboardService = {
-  setStepDismissed: ActivationRepository.setStepDismissed,
+  setStepDismissed,
+  invalidateActivationCache,
   getActivation,
   getOverview,
 };

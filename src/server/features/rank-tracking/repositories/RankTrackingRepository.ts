@@ -332,7 +332,7 @@ async function getConfigSummaries(projectId: string) {
   const configs = await getConfigsForProject(projectId);
   if (configs.length === 0) return [];
 
-  const kwCountMap = await getKeywordCountsForConfigs(configs.map((c) => c.id));
+  const configIds = configs.map((c) => c.id);
 
   // Subquery: latest startedAt per config
   const latestStarted = db
@@ -341,30 +341,28 @@ async function getConfigSummaries(projectId: string) {
       maxStartedAt: max(rankCheckRuns.startedAt).as("maxStartedAt"),
     })
     .from(rankCheckRuns)
-    .where(
-      inArray(
-        rankCheckRuns.configId,
-        configs.map((c) => c.id),
-      ),
-    )
+    .where(inArray(rankCheckRuns.configId, configIds))
     .groupBy(rankCheckRuns.configId)
     .as("latestStarted");
 
-  // Join back to get completedAt + errorMessage for each config's latest run
-  const latestRuns = await db
-    .select({
-      configId: rankCheckRuns.configId,
-      completedAt: rankCheckRuns.completedAt,
-      errorMessage: rankCheckRuns.errorMessage,
-    })
-    .from(rankCheckRuns)
-    .innerJoin(
-      latestStarted,
-      and(
-        eq(rankCheckRuns.configId, latestStarted.configId),
-        eq(rankCheckRuns.startedAt, latestStarted.maxStartedAt),
+  // Keyword counts and latest run status are independent — run them concurrently.
+  const [kwCountMap, latestRuns] = await Promise.all([
+    getKeywordCountsForConfigs(configIds),
+    db
+      .select({
+        configId: rankCheckRuns.configId,
+        completedAt: rankCheckRuns.completedAt,
+        errorMessage: rankCheckRuns.errorMessage,
+      })
+      .from(rankCheckRuns)
+      .innerJoin(
+        latestStarted,
+        and(
+          eq(rankCheckRuns.configId, latestStarted.configId),
+          eq(rankCheckRuns.startedAt, latestStarted.maxStartedAt),
+        ),
       ),
-    );
+  ]);
 
   const latestRunMap = new Map<
     string,

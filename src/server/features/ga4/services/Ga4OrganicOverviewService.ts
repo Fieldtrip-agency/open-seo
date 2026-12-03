@@ -1,4 +1,8 @@
+import { z } from "zod";
+import { DashboardCacheService } from "@/server/features/dashboard/services/DashboardCacheService";
 import { Ga4ConnectionRepository } from "@/server/features/ga4/repositories/Ga4ConnectionRepository";
+import { buildCacheKey, readThroughSwr } from "@/server/lib/r2-cache";
+
 import { createGa4DataClient } from "@/server/lib/ga4Client";
 import {
   buildGa4OverviewRequest,
@@ -8,6 +12,9 @@ import { normalizeGa4Response } from "./Ga4ReportNormalization";
 import { comparisonValue, previousPeriod } from "./Ga4ReportEnhancements";
 import { Ga4ReportError } from "@/server/lib/ga4Errors";
 import { mapGa4ReportError, resolveGa4DateRange } from "./Ga4ReportingService";
+
+const GA4_OVERVIEW_FRESH_TTL_SECONDS = 60 * 60;
+const GA4_OVERVIEW_STALE_TTL_SECONDS = 24 * 60 * 60;
 
 type Ga4OrganicOverviewInput = {
   projectId: string;
@@ -96,13 +103,30 @@ async function getOrganicOverview(
     propertyId: connection.propertyId,
   });
 
+  const cacheKey = await buildCacheKey(
+    DashboardCacheService.ga4Namespace(input.projectId, "overview"),
+    {
+      propertyId: connection.propertyId,
+      resolvedDateRange: dateRange.resolvedDateRange,
+      previousDateRange,
+      trend,
+    },
+  );
+
   try {
     const [currentResponse, previousResponse, trendResponse] =
-      await Promise.all([
-        client.runReport(currentRequest),
-        client.runReport(previousRequest),
-        client.runReport(trendRequest),
-      ]);
+      await readThroughSwr({
+        key: cacheKey,
+        freshTtlSeconds: GA4_OVERVIEW_FRESH_TTL_SECONDS,
+        staleTtlSeconds: GA4_OVERVIEW_STALE_TTL_SECONDS,
+        schema: z.tuple([z.any(), z.any(), z.any()]),
+        load: () =>
+          Promise.all([
+            client.runReport(currentRequest),
+            client.runReport(previousRequest),
+            client.runReport(trendRequest),
+          ]),
+      });
     const current = normalizeGa4Response(currentResponse, currentRequest);
     const previous = normalizeGa4Response(previousResponse, previousRequest);
     const trendReport = normalizeGa4Response(trendResponse, trendRequest);

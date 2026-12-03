@@ -31,6 +31,21 @@ type DelegatedOrganizationInput = {
 };
 
 async function upsertDelegatedOrganization(input: DelegatedOrganizationInput) {
+  // Read first to avoid acquiring a D1 primary write lock on every request
+  // once the delegated/shared organization already exists with matching fields.
+  const [existing] = await db
+    .select({ name: organization.name, slug: organization.slug })
+    .from(organization)
+    .where(eq(organization.id, input.id))
+    .limit(1);
+  if (
+    existing &&
+    existing.name === input.name &&
+    existing.slug === input.slug
+  ) {
+    return;
+  }
+
   await db
     .insert(organization)
     .values({

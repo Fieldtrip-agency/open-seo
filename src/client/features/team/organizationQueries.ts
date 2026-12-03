@@ -10,7 +10,7 @@ export const organizationContextQueryOptions = () =>
   queryOptions({
     queryKey: ["organization-context"],
     queryFn: () => getOrganizationContext(),
-    staleTime: 60 * 1000,
+    staleTime: 15 * 60 * 1000,
   });
 
 // True while loading: the sole-owner workspace is the overwhelmingly common

@@ -19,6 +19,7 @@ export function WorkspaceMergeBanner() {
     queryKey: ["workspaceMergeStatus"],
     queryFn: () => getWorkspaceMergeStatus(),
     enabled: !usesBetterAuthClient(),
+    staleTime: Infinity,
   });
 
   const mergeMutation = useMutation({

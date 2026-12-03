@@ -13,6 +13,7 @@ import { Sidebar } from "@/client/components/Sidebar";
 import { BILLING_ROUTE } from "@/shared/billing";
 import { getSeoApiKeyStatus } from "@/serverFunctions/config";
 import { getLastProjectId } from "@/client/lib/active-project";
+import { scheduleProjectIdlePrefetch } from "@/client/lib/idlePrefetch";
 import { dataforseoHelpLinkOptions } from "@/client/navigation/items";
 import {
   SidebarInset,
@@ -73,6 +74,7 @@ export function AuthenticatedAppLayout({
     queryKey: ["seoApiKeyStatus"],
     queryFn: () => getSeoApiKeyStatus(),
     enabled: ready && shouldCheckSeoApiKeyStatus,
+    staleTime: Infinity,
   });
   const isSeoApiKeyConfigured = shouldCheckSeoApiKeyStatus
     ? (seoApiKeyStatusQuery.data?.configured ?? null)
@@ -100,6 +102,11 @@ export function AuthenticatedAppLayout({
     seoApiKeyStatusQuery.isSuccess,
     shouldCheckSeoApiKeyStatus,
   ]);
+
+  React.useEffect(() => {
+    if (!ready || !sidebarProjectId) return;
+    return scheduleProjectIdlePrefetch(sidebarProjectId);
+  }, [ready, sidebarProjectId]);
 
   const shouldShowSeoApiWarning =
     !seoApiKeyStatusError &&

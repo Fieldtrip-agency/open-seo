@@ -8,9 +8,29 @@ import { useQueryClient } from "@tanstack/react-query";
 import { TrackerListPage } from "@/client/features/rank-tracking/optic/TrackerListPage";
 import { TrackerFormDialog } from "@/client/features/rank-tracking/optic/TrackerFormDialog";
 import { rankTrackingListSearchSchema } from "@/types/schemas/rank-tracking-search";
+import { queryClient } from "@/client/tanstack-db/queryClient";
+import {
+  getRankTrackingConfigs,
+  getRankTrackingConfigSummaries,
+} from "@/serverFunctions/rank-tracking";
 
 export const Route = createFileRoute("/_app/p/$projectId/rank-tracking/")({
   validateSearch: rankTrackingListSearchSchema,
+  loader: ({ params }) => {
+    if (typeof window === "undefined") return;
+    void queryClient.prefetchQuery({
+      queryKey: ["rankTrackingConfigSummaries", params.projectId],
+      queryFn: () =>
+        getRankTrackingConfigSummaries({
+          data: { projectId: params.projectId },
+        }),
+    });
+    void queryClient.prefetchQuery({
+      queryKey: ["rankTrackingConfigs", params.projectId],
+      queryFn: () =>
+        getRankTrackingConfigs({ data: { projectId: params.projectId } }),
+    });
+  },
   // The project switcher keeps this page; a pending search must not follow.
   remountDeps: ({ params }) => params.projectId,
   search: {

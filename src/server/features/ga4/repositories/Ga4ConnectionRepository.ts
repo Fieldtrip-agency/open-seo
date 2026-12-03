@@ -2,6 +2,12 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { ga4Connections } from "@/db/schema";
 import { connectorIsMember } from "@/server/features/google/connectorIsMember";
+import { singleflight, TtlLruCache } from "@/server/lib/isolate-cache";
+
+const ga4ConnectionCache = new TtlLruCache<Ga4Connection | null>({
+  maxEntries: 500,
+  defaultTtlMs: 60_000,
+});
 
 export type Ga4Connection = typeof ga4Connections.$inferSelect;
 
@@ -10,17 +16,23 @@ export type Ga4Connection = typeof ga4Connections.$inferSelect;
 async function getByProjectId(
   projectId: string,
 ): Promise<Ga4Connection | null> {
-  const rows = await db
-    .select()
-    .from(ga4Connections)
-    .where(
-      and(
-        eq(ga4Connections.projectId, projectId),
-        await connectorIsMember(ga4Connections),
-      ),
-    )
-    .limit(1);
-  return rows[0] ?? null;
+  const cached = ga4ConnectionCache.get(projectId);
+  if (cached !== undefined) return cached;
+  return singleflight(`ga4-conn:${projectId}`, async () => {
+    const rows = await db
+      .select()
+      .from(ga4Connections)
+      .where(
+        and(
+          eq(ga4Connections.projectId, projectId),
+          await connectorIsMember(ga4Connections),
+        ),
+      )
+      .limit(1);
+    const result = rows[0] ?? null;
+    ga4ConnectionCache.set(projectId, result);
+    return result;
+  });
 }
 
 async function upsert(input: {
@@ -58,6 +70,7 @@ async function upsert(input: {
     })
     .returning();
   if (!row) throw new Error("Failed to upsert ga4_connection");
+  ga4ConnectionCache.set(input.projectId, row);
   return row;
 }
 
@@ -65,6 +78,7 @@ async function deleteByProjectId(projectId: string): Promise<void> {
   await db
     .delete(ga4Connections)
     .where(eq(ga4Connections.projectId, projectId));
+  ga4ConnectionCache.delete(projectId);
 }
 
 export const Ga4ConnectionRepository = {

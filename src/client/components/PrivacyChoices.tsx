@@ -100,6 +100,11 @@ export async function updatePrivacyChoices(
 
 /** Starts and stops PostHog to match the current choices. */
 export function PrivacyBootstrap() {
+  if (!isHostedClientAuthMode()) return null;
+  return <HostedPrivacyBootstrap />;
+}
+
+function HostedPrivacyBootstrap() {
   const { data: session, isPending: isSessionPending } = useSession();
   const choices = usePrivacyChoices();
   const userId = session?.user?.id ?? null;

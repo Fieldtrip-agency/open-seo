@@ -110,6 +110,7 @@ export const getSearchPerformanceReport = createServerFn({ method: "POST" })
     const projectId = context.projectId;
     const filters = buildGscFilters(data);
     const type = data.searchType;
+    const summaryOnly = data.summaryOnly === true;
 
     try {
       const [current, previous, queryPages, countries, brands] =
@@ -133,7 +134,8 @@ export const getSearchPerformanceReport = createServerFn({ method: "POST" })
             rowLimit: DAILY_ROW_LIMIT,
           }),
           // Striking distance needs queries and positions, which only web has.
-          type === "web"
+          // Dashboard summary panels do not use strikingDistance, countries, or brands.
+          !summaryOnly && type === "web"
             ? GscService.getPerformance({
                 projectId,
                 startDate,
@@ -144,17 +146,19 @@ export const getSearchPerformanceReport = createServerFn({ method: "POST" })
                 rowLimit: STRIKING_DISTANCE_FETCH_LIMIT,
               })
             : { rows: [] },
-          GscService.getPerformance({
-            projectId,
-            startDate,
-            endDate,
-            type,
-            dimensions: ["country"],
-            filters: buildGscFilters(data, "country"),
-            rowLimit: COUNTRY_ROW_LIMIT,
-          }),
+          !summaryOnly
+            ? GscService.getPerformance({
+                projectId,
+                startDate,
+                endDate,
+                type,
+                dimensions: ["country"],
+                filters: buildGscFilters(data, "country"),
+                rowLimit: COUNTRY_ROW_LIMIT,
+              })
+            : { rows: [] },
           // Google classifies web queries only, and not under a query filter.
-          type === "web" && !data.queryFilter
+          !summaryOnly && type === "web" && !data.queryFilter
             ? GscService.getPerformance({
                 projectId,
                 startDate,

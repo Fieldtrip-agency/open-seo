@@ -60,9 +60,12 @@ const searchPerformanceFilterShape = {
     .optional(),
 };
 
-export const searchPerformanceInputSchema = z.object(
-  searchPerformanceFilterShape,
-);
+export const searchPerformanceInputSchema = z.object({
+  ...searchPerformanceFilterShape,
+  /** Dashboard only renders totals + daily trend; skip the heavy query x page,
+   *  countries, and brand-classification calls when true. */
+  summaryOnly: z.boolean().optional(),
+});
 
 /** The dimensions that get their own paginated table (query + page). Striking
  *  distance is computed from the overview call and never paginates. */

@@ -34,6 +34,11 @@ const AI_ENGINE_NOTES: Record<AiEngine, string> = {
 
 export async function getTracker(input: {
   projectId: string;
+  project?: {
+    name: string;
+    brandName: string | null;
+    domain: string | null;
+  } | null;
 }): Promise<AiTrackerState> {
   const [config, competitors, recent, providerKey, project] = await Promise.all(
     [
@@ -41,7 +46,9 @@ export async function getTracker(input: {
       repo.listCompetitors(input.projectId),
       repo.listRuns(input.projectId, 10),
       hasDataforseoAccess(),
-      repo.getProject(input.projectId),
+      input.project !== undefined
+        ? Promise.resolve(input.project)
+        : repo.getProject(input.projectId),
     ],
   );
   // A run whose workflow stopped is failed here, so it never looks stuck.
@@ -75,6 +82,7 @@ export async function getTracker(input: {
       recentRuns: [],
       providerConfigured,
     };
+  const answeredSet = new Set(answered);
   const { tracker } = config;
   return {
     configured: true,
@@ -97,7 +105,7 @@ export async function getTracker(input: {
       paused: p.paused,
       archived: p.archived,
       branded: !!own && aiPromptIsBranded(p.text, own),
-      hasResults: answered.includes(p.id),
+      hasResults: answeredSet.has(p.id),
     })),
     brands,
     engines: trackerEngines(tracker),

@@ -3,6 +3,7 @@ import type { SamChatAgent } from "@/server/features/sam/SamChatAgent";
 import { deleteProjectAiObjects } from "@/server/features/ai-visibility/services/aiVisibilityStorage";
 import { DashboardCacheService } from "@/server/features/dashboard/services/DashboardCacheService";
 import { ProjectRepository } from "@/server/features/projects/repositories/ProjectRepository";
+import { invalidateProjectAccessCache } from "@/server/features/projects/services/projects";
 import { AppError } from "@/server/lib/errors";
 import { deleteR2Prefix } from "@/server/lib/r2";
 import type { ArchivedProjectInput } from "@/types/schemas/projects";
@@ -24,6 +25,7 @@ export async function deleteArchivedProject(
     organizationId,
   );
   if (!samSessionIds) throw new AppError("NOT_FOUND");
+  invalidateProjectAccessCache(organizationId, projectId);
 
   const cleanups: Promise<unknown>[] = [
     deleteR2Prefix(env.R2, `site-audit/${projectId}/`),

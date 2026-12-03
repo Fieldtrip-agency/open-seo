@@ -12,7 +12,27 @@ import { AppError } from "@/server/lib/errors";
 import { assertLanguageForLocation } from "@/server/lib/market";
 import { getLanguageCode } from "@/shared/keyword-locations";
 import { hasOrgPermission } from "@/lib/org-permissions";
+import { singleflight, TtlLruCache } from "@/server/lib/isolate-cache";
 import { usesBetterAuthServer } from "@/server/lib/runtime-env";
+
+type CachedProjectRow = Awaited<
+  ReturnType<typeof ProjectRepository.getProjectForOrganization>
+>;
+
+// Short-lived per-isolate project lookup cache: eliminates a sequential D1
+// round trip on every single project-scoped server function call (10-15 per
+// page load) while staying fresh across edits via explicit invalidation.
+const accessibleProjectCache = new TtlLruCache<CachedProjectRow>({
+  maxEntries: 500,
+  defaultTtlMs: 30_000,
+});
+
+export function invalidateProjectAccessCache(
+  organizationId: string,
+  projectId: string,
+) {
+  accessibleProjectCache.delete(`${organizationId}:${projectId}`);
+}
 
 /** Who is asking for a project: the caller's organization, user and role. */
 type ProjectAccess = { organizationId: string; userId: string; role: string };
@@ -86,16 +106,25 @@ export async function getAccessibleProject(
   access: ProjectAccess,
   projectId: string,
 ) {
-  return (await isLimitedToPickedProjects(access.role))
-    ? ProjectRepository.getProjectForMember(
-        projectId,
-        access.organizationId,
-        access.userId,
-      )
-    : ProjectRepository.getProjectForOrganization(
-        projectId,
-        access.organizationId,
-      );
+  if (await isLimitedToPickedProjects(access.role)) {
+    return ProjectRepository.getProjectForMember(
+      projectId,
+      access.organizationId,
+      access.userId,
+    );
+  }
+  const key = `${access.organizationId}:${projectId}`;
+  const cached = accessibleProjectCache.get(key);
+  if (cached !== undefined) return cached;
+  return singleflight(`project-access:${key}`, async () => {
+    const row = await ProjectRepository.getProjectForOrganization(
+      projectId,
+      access.organizationId,
+    );
+    // Only cache found projects so newly created ones are visible immediately.
+    if (row) accessibleProjectCache.set(key, row);
+    return row;
+  });
 }
 
 export async function listProjects(access: ProjectAccess) {
@@ -175,6 +204,7 @@ export async function updateProject(
         market: resolveMarketInput(input),
       },
     );
+    invalidateProjectAccessCache(organizationId, input.projectId);
     return mapProject(row);
   } catch (error) {
     if (isReservedDefaultConflict(error, input)) {
@@ -194,6 +224,7 @@ export async function archiveProject(
   }
 
   await ProjectRepository.archiveProject(input.projectId, organizationId);
+  invalidateProjectAccessCache(organizationId, input.projectId);
   return { success: true };
 }
 
@@ -211,6 +242,7 @@ export async function restoreProject(
       input.archivedProjectId,
       organizationId,
     );
+    invalidateProjectAccessCache(organizationId, input.archivedProjectId);
   } catch (error) {
     // The Default singleton index is the only unique index on projects, and
     // restore only writes archived_at — so a UNIQUE failure can only mean an
@@ -262,5 +294,6 @@ export async function setProjectWebsite(
     domain,
     { locationCode: input.locationCode, languageCode: input.languageCode },
   );
+  invalidateProjectAccessCache(organizationId, input.projectId);
   return mapProject(row);
 }

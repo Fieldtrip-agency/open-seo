@@ -21,11 +21,23 @@ import {
 import { TrackerPage } from "@/client/features/rank-tracking/optic/TrackerPage";
 import { TrackerFormDialog } from "@/client/features/rank-tracking/optic/TrackerFormDialog";
 import { rankTrackingDetailSearchSchema } from "@/types/schemas/rank-tracking-search";
+import { prefetchRankTrackingDetailData } from "@/client/lib/idlePrefetch";
+import type { RankTrackingConfig } from "@/types/schemas/rank-tracking";
 
 export const Route = createFileRoute(
   "/_app/p/$projectId/rank-tracking/$configId",
 )({
   validateSearch: rankTrackingDetailSearchSchema,
+  loaderDeps: ({ search }) => ({
+    compare: search.compare,
+    device: search.device,
+  }),
+  loader: ({ params, deps }) => {
+    prefetchRankTrackingDetailData(params.projectId, params.configId, {
+      comparePeriod: deps.compare,
+      device: deps.device,
+    });
+  },
   component: RankTrackingConfigRoute,
 });
 
@@ -39,6 +51,13 @@ function RankTrackingConfigRoute() {
   const configsQuery = useQuery({
     queryKey: ["rankTrackingConfigs", projectId],
     queryFn: () => getRankTrackingConfigs({ data: { projectId } }),
+    // Summaries are a strict superset of RankTrackingConfig; seeding from
+    // them lets TrackerPage mount immediately without a <TrackerLoading /> flash.
+    placeholderData: () =>
+      queryClient.getQueryData<RankTrackingConfig[]>([
+        "rankTrackingConfigSummaries",
+        projectId,
+      ]),
   });
   const configs = configsQuery.data;
   const config = configs?.find((c) => c.id === configId) ?? null;

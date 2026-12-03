@@ -64,9 +64,11 @@ export function SearchPanel({
   const [dateRange, setDateRange] =
     useState<SearchPerformanceDateRange>("last_28_days");
   const reportQuery = useQuery({
-    queryKey: ["dashboardGscReport", projectId, siteUrl, dateRange],
+    queryKey: ["dashboardGscSummary", projectId, siteUrl, dateRange],
     queryFn: () =>
-      getSearchPerformanceReport({ data: { projectId, dateRange } }),
+      getSearchPerformanceReport({
+        data: { projectId, dateRange, summaryOnly: true },
+      }),
     enabled: connected,
     staleTime: 10 * 60_000,
     placeholderData: keepPreviousData,

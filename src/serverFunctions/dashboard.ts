@@ -40,6 +40,7 @@ export const dismissDashboardGa4Card = createServerFn({ method: "POST" })
   .validator(dashboardProjectInputSchema)
   .handler(async ({ context }) => {
     await ActivationRepository.markGa4CardDismissed(context.projectId);
+    DashboardService.invalidateActivationCache(context.organizationId);
     return { ok: true as const };
   });
 
@@ -53,6 +54,7 @@ export const dismissDashboardAgentCard = createServerFn({ method: "POST" })
       context.userId,
       context.projectId,
     );
+    DashboardService.invalidateActivationCache(context.organizationId);
     return { ok: true as const };
   });
 

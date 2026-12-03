@@ -159,7 +159,10 @@ export const aiResultsSchema = aiProjectSchema.extend({
  */
 export const aiPageResultsSchema = aiResultsSchema
   .omit({ cursor: true })
-  .extend({ limit: z.number().int().min(1).optional() });
+  .extend({
+    limit: z.number().int().min(1).optional(),
+    latestAnyRun: z.boolean().optional(),
+  });
 export const aiSourcesSchema = aiResultsSchema.extend({
   groupBy: z.enum(["url", "domain"]).default("url"),
   ownership: z.enum(["all", "own", "competitor", "other"]).default("all"),

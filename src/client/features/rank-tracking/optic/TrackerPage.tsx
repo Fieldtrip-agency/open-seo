@@ -120,6 +120,7 @@ export function TrackerPage({
     queryKey: ["rankTrackingCostEstimate", projectId, config.id],
     queryFn: () =>
       estimateRankCheckCost({ data: { projectId, configId: config.id } }),
+    staleTime: 10 * 60_000,
   });
 
   const isRunning =

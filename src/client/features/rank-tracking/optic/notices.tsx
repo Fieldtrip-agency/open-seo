@@ -31,6 +31,7 @@ export function ScheduledChecksPausedNotice({
     queryKey: ["scheduledRankChecksPaused"],
     queryFn: () => getScheduledRankChecksPaused(),
     enabled: affected,
+    staleTime: 30 * 60 * 1000,
   });
   if (!affected || !paused) return null;
   return (

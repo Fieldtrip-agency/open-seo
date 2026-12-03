@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-router";
 import { SearchPerformancePage } from "@/client/features/search-performance/SearchPerformancePage";
 import { googleConnectionOptions } from "@/client/features/integrations/googleProviders";
+import { reportQueryOptions } from "@/client/features/search-performance/searchPerformanceQueries";
 import {
   SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE,
   searchPerformanceSearchSchema,
@@ -15,12 +16,30 @@ import { queryClient } from "@/client/tanstack-db/queryClient";
 export const Route = createFileRoute("/_app/p/$projectId/search-performance")({
   head: () => pageHead("GSC Insights"),
   validateSearch: searchPerformanceSearchSchema,
-  loader: ({ params }) => {
-    // Without Search Console, the report is replaced by the connect card,
-    // which needs this check: start it alongside the report, not after it.
+  loaderDeps: ({ search }) => ({
+    range: search.range ?? "last_28_days",
+    type: search.type ?? "web",
+    hasExtraFilters: Boolean(
+      search.device ||
+      search.country ||
+      search.brand ||
+      search.pageText ||
+      search.queryText,
+    ),
+  }),
+  loader: ({ params, deps }) => {
+    if (typeof window === "undefined") return;
     void queryClient.prefetchQuery(
       googleConnectionOptions("gsc", params.projectId),
     );
+    if (!deps.hasExtraFilters) {
+      void queryClient.prefetchQuery(
+        reportQueryOptions(params.projectId, {
+          searchType: deps.type,
+          dateRange: deps.range,
+        }),
+      );
+    }
   },
   search: {
     middlewares: [

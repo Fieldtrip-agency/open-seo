@@ -50,6 +50,7 @@ async function getBacklinks(
     params: input,
     schema: z.array(backlinksItemSchema),
     maxAgeMs: 86400_000,
+    staleWhileRevalidateMs: 14 * 86400_000,
     load: async () => {
       const target = normalizeBacklinksTarget(input.domain, {
         scope: "subdomains",
@@ -111,6 +112,7 @@ async function getKeywords(projectId: string, organizationId: string) {
       endDate: z.string(),
     }),
     maxAgeMs: 86400_000,
+    staleWhileRevalidateMs: 14 * 86400_000,
     shouldCache: (value) => value.connected,
     load: async () => {
       try {
@@ -186,6 +188,7 @@ async function getEmergingQueries(projectId: string, organizationId: string) {
     },
     schema: queriesSchema,
     maxAgeMs: 86400_000,
+    staleWhileRevalidateMs: 14 * 86400_000,
     shouldCache: (value) => value.connected,
     load: async () => {
       try {
@@ -301,6 +304,7 @@ async function getLinkActivity(
     params: { target },
     schema: z.array(referringDomainItemSchema),
     maxAgeMs: 86400_000,
+    staleWhileRevalidateMs: 14 * 86400_000,
     load: async () => {
       const from = new Date(Date.now() - 7 * 86400_000)
         .toISOString()

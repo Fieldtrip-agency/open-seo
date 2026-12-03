@@ -5,6 +5,8 @@ import { auditSearchSchema } from "@/types/schemas/audit";
 import { LaunchView } from "@/client/features/audit/launch/LaunchView";
 import { AuditDetail } from "@/client/features/audit/AuditDetail";
 import { pageHead } from "@/client/lib/pageHead";
+import { queryClient } from "@/client/tanstack-db/queryClient";
+import { getAuditHistory } from "@/serverFunctions/audit";
 
 // The open issue type (or `page:<url>`) on the report, so a link can share it.
 const searchSchema = auditSearchSchema.extend({
@@ -14,6 +16,13 @@ const searchSchema = auditSearchSchema.extend({
 export const Route = createFileRoute("/_app/p/$projectId/audit/")({
   head: () => pageHead("Site Audit"),
   validateSearch: searchSchema,
+  loader: ({ params }) => {
+    if (typeof window === "undefined") return;
+    void queryClient.prefetchQuery({
+      queryKey: ["audit-history", params.projectId],
+      queryFn: () => getAuditHistory({ data: { projectId: params.projectId } }),
+    });
+  },
   component: SiteAuditPage,
 });
 

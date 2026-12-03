@@ -89,7 +89,6 @@ export function SearchPanel({
     <DashPanel
       id="search"
       wide
-      className="pl-lift"
       title="Google Search"
       icon={<GoogleSearchConsoleLogo className="size-4" />}
       action={

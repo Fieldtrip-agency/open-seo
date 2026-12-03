@@ -27,27 +27,31 @@
      theme sets on <html>: light for openseo, dark for openseo-dark. */
   --pl-canvas: light-dark(hsl(42 22% 95.5%), hsl(148 10% 8%));
   --pl-sheet: light-dark(#fff, hsl(148 8% 11.5%));
-  --pl-raised: light-dark(#fff, hsl(148 8% 14%));
+  --pl-raised: light-dark(#fff, hsl(148 8% 15%));
   --pl-ink: light-dark(hsl(150 22% 11%), hsl(44 20% 91%));
   --pl-muted: light-dark(hsl(148 9% 36%), hsl(145 7% 68%));
   --pl-faint: light-dark(hsl(148 8% 41%), hsl(145 6% 56%));
   --pl-border: light-dark(hsl(40 12% 88%), hsl(148 7% 20%));
   --pl-hair: light-dark(hsl(40 12% 91%), hsl(148 7% 15.5%));
   --pl-pine: light-dark(hsl(154 36% 24%), hsl(154 34% 36%));
-  --pl-pine-hover: light-dark(hsl(154 36% 19%), hsl(154 34% 41%));
+  /* White text stays at 4.5:1 or more: 11.2 and 6.3 on hover. */
+  --pl-pine-hover: light-dark(hsl(154 36% 19%), hsl(154 34% 31%));
   --pl-pine-ink: light-dark(hsl(154 44% 28%), hsl(154 40% 64%));
   --pl-green: light-dark(hsl(145 48% 34%), hsl(145 42% 56%));
   --pl-amber: light-dark(hsl(32 82% 42%), hsl(36 80% 60%));
-  --pl-amber-text: light-dark(hsl(30 70% 32%), hsl(36 80% 66%));
   --pl-rose: light-dark(hsl(4 62% 48%), hsl(4 70% 66%));
+  /* Solid destructive fills, white text at 4.5:1 or more (5.2 / 6.1, and
+     6.2 / 7.2 on hover). The lighter --pl-rose stays for rose text. */
+  --pl-rose-fill: light-dark(hsl(4 62% 48%), hsl(4 56% 44%));
+  --pl-rose-fill-hover: light-dark(hsl(4 62% 43%), hsl(4 56% 39%));
   --pl-need-bg: light-dark(hsl(38 85% 92%), hsl(34 40% 16%));
   --pl-need-fg: light-dark(hsl(30 70% 30%), hsl(36 85% 68%));
   /* Data series. Never pine. */
   --pl-teal: light-dark(hsl(190 32% 42%), hsl(190 30% 62%));
   --pl-teal-deep: light-dark(hsl(190 40% 28%), hsl(190 34% 74%));
   --pl-teal-soft: light-dark(hsl(190 28% 66%), hsl(190 22% 42%));
-  --pl-sand: light-dark(hsl(34 45% 55%), hsl(34 50% 64%));
-  --pl-slate: light-dark(hsl(148 5% 62%), hsl(145 4% 40%));
+  --pl-sand: light-dark(hsl(34 50% 45%), hsl(34 50% 64%));
+  --pl-slate: light-dark(hsl(148 5% 53%), hsl(145 4% 47%));
 
   --pl-hover: light-dark(hsl(150 22% 11% / 0.035), hsl(44 20% 91% / 0.05));
   /* A recessed track: a tint of ink in light, a shade below the surface in
@@ -62,6 +66,7 @@
     0 0 0 1px color-mix(in srgb, var(--pl-muted) 34%, transparent),
     0 1px 2px light-dark(rgb(20 30 22 / 0.05), rgb(0 0 0 / 0.2));
   --pl-lift:
+    inset 0 1px 0 light-dark(transparent, hsl(44 20% 91% / 0.04)),
     0 0 0 1px light-dark(hsl(40 12% 88% / 0.75), hsl(148 7% 22%)),
     0 1px 2px light-dark(rgb(20 30 22 / 0.04), rgb(0 0 0 / 0.3)),
     0 8px 24px -10px light-dark(rgb(20 30 22 / 0.14), rgb(0 0 0 / 0.7));
@@ -162,7 +167,7 @@
   --o-kd-4: var(--pl-rose);
   --o-kd-1-text: var(--pl-green);
   --o-kd-2-text: light-dark(hsl(34 45% 38%), hsl(34 50% 66%));
-  --o-kd-3-text: var(--pl-amber-text);
+  --o-kd-3-text: var(--pl-muted);
   --o-kd-4-text: var(--pl-rose);
   --o-intent-informational: var(--pl-teal);
   --o-intent-commercial: var(--pl-sand);
@@ -171,6 +176,7 @@
   --o-intent-unknown: var(--pl-slate);
 
   /* shadcn variables */
+  --background: var(--pl-canvas);
   --foreground: var(--pl-ink);
   --card: var(--pl-sheet);
   --card-foreground: var(--pl-ink);
@@ -184,7 +190,7 @@
   --muted-foreground: var(--pl-muted);
   --accent: var(--pl-hover);
   --accent-foreground: var(--pl-ink);
-  --destructive: var(--pl-rose);
+  --destructive: var(--pl-rose-fill);
   --success: var(--pl-green);
   --warning: var(--pl-amber);
   --info: var(--pl-muted);
@@ -196,6 +202,7 @@
   --chart-3: var(--pl-green);
   --chart-4: var(--pl-slate);
   --chart-5: light-dark(hsl(4 40% 60%), hsl(4 45% 70%));
+  --sidebar: var(--pl-canvas);
   --sidebar-foreground: var(--pl-ink);
   --sidebar-accent: var(--pl-hover);
   --sidebar-border: var(--pl-hair);
@@ -254,11 +261,15 @@
   background: var(--pl-sheet);
   box-shadow: var(--pl-ring);
 }
-/* The one working surface on a page. In dark mode its face is lighter, so
-   its hairlines step up with it to stay visible. */
+/* The one working surface on a page: .pl-lift, or a page's own surface by
+   its existing class (Rank Tracking's keyword table, the Prompt Tracking
+   view, the dashboard's Google Search panel). In dark mode its face is
+   lighter, so its hairlines step up with it to stay visible. */
 :root[data-finish="optic"] .pl-lift,
 :root[data-finish="optic"] .o-panel.pl-lift,
-:root[data-finish="optic"] .o-area-rank-tracking .rt-keywords {
+:root[data-finish="optic"] .o-area-rank-tracking .rt-keywords,
+:root[data-finish="optic"] .o-area-ai-visibility .av-view,
+:root[data-finish="optic"] .o-area-dashboard .o-dash-panel#search {
   --pl-hair: light-dark(hsl(40 12% 91%), hsl(148 7% 18%));
   --o-line: var(--pl-hair);
   background: var(--pl-raised);
@@ -376,7 +387,10 @@
   filter: none;
 }
 :root[data-finish="optic"] .o-btn-primary:disabled {
-  opacity: 0.5;
+  opacity: 1;
+  background: var(--pl-sheet);
+  color: var(--pl-faint);
+  box-shadow: var(--pl-ring);
 }
 :root[data-finish="optic"] .o-btn-secondary {
   background: var(--pl-sheet);
@@ -401,13 +415,13 @@
   color: var(--pl-rose);
 }
 :root[data-finish="optic"] .o-btn.o-btn-destroy {
-  background: var(--pl-rose);
+  background: var(--pl-rose-fill);
   color: #fff;
   box-shadow: none;
   text-shadow: none;
 }
 :root[data-finish="optic"] .o-btn.o-btn-destroy:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--pl-rose) 88%, #000);
+  background: var(--pl-rose-fill-hover);
   filter: none;
 }
 :root[data-finish="optic"] .o-btn:focus-visible {
@@ -804,8 +818,9 @@
 :root[data-finish="optic"] .o-row + .o-row {
   box-shadow: inset 0 1px 0 var(--pl-hair);
 }
+/* Rows run flush to the panel edge, so the hover is square. */
 :root[data-finish="optic"] .o-tbody .o-row {
-  border-radius: 6px;
+  border-radius: 0;
   transition: background-color var(--pl-fast) var(--pl-ease);
 }
 :root[data-finish="optic"] .o-tbody .o-row:hover {
@@ -825,6 +840,37 @@
 :root[data-finish="optic"] .o-res-head .o-count {
   color: var(--pl-faint);
   font-weight: 400;
+}
+
+/* The open row: a flat fill and a pine-ink leading edge, no glass. */
+:root[data-finish="optic"] .o-row-lens {
+  background: var(--pl-hover);
+  box-shadow: inset 2px 0 0 var(--pl-pine-ink);
+  backdrop-filter: none;
+}
+:root[data-finish="optic"] .o-row-lens::before,
+:root[data-finish="optic"] .o-row-lens::after {
+  background: none;
+  box-shadow: none;
+}
+:root[data-finish="optic"]
+  .o-tbody
+  .o-row[aria-current="true"]:hover
+  .o-row-lens {
+  background-color: var(--pl-track);
+}
+
+/* Interactive selections are pine (status and data never are). */
+:root[data-finish="optic"] .av-box[data-on] {
+  background-color: var(--pl-pine);
+  box-shadow: none;
+}
+:root[data-finish="optic"] .o-ws-choice[aria-checked="true"] {
+  background: var(--pl-hover);
+  box-shadow: inset 0 0 0 1px var(--pl-pine-ink);
+}
+:root[data-finish="optic"] .o-ws-choice[aria-checked="true"] .o-ws-choice-mark {
+  background: var(--pl-pine);
 }
 
 /* ═══════════════ Legacy KD score badges: calm ═══════════════ */
@@ -909,8 +955,13 @@
 :root[data-finish="optic"] .pl-sub > span {
   white-space: nowrap;
 }
-:root[data-finish="optic"] .pl-sub .pl-warn {
-  color: var(--pl-amber-text);
+:root[data-finish="optic"] .pl-sub .o-dot {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+:root[data-finish="optic"] .o-dot[data-tone="amber"] {
+  --c: var(--pl-amber);
 }
 /* A chart with one point folds to one line. */
 :root[data-finish="optic"] .pl-one-line {
@@ -944,24 +995,76 @@
   font-size: var(--o-t-md);
 }
 
-/* Keyword research and the other research pages: the search bar is the lift. */
-:root[data-finish="optic"] .o-band .o-search:not(.rt-bar) {
+/* Keyword Research: the search bar is the lift. The page has no area class,
+   so its keyword textarea identifies it. */
+:root[data-finish="optic"]
+  .o-band
+  .o-search:has(textarea[aria-label="Keywords"]) {
+  --pl-hair: light-dark(hsl(40 12% 91%), hsl(148 7% 18%));
   background: var(--pl-raised);
   box-shadow: var(--pl-lift);
 }
-:root[data-finish="optic"]
-  .o-band
-  .o-search:not(.rt-bar):has(textarea:focus-visible) {
-  outline-color: var(--o-focus);
+/* Search-bar buttons keep the bar's 40px height. */
+:root[data-finish="optic"] .o-search-tools .o-btn {
+  height: var(--o-h-lg);
 }
-/* The start panels become plain lists on the canvas. */
-:root[data-finish="optic"] .o-start .o-panel {
+/* Keyword Research's start panels become plain lists on the canvas. */
+:root[data-finish="optic"]
+  .o-scroll:has(textarea[aria-label="Keywords"])
+  .o-start {
+  gap: 40px;
+}
+:root[data-finish="optic"]
+  .o-scroll:has(textarea[aria-label="Keywords"])
+  .o-start
+  .o-panel {
   padding: 4px 0 0;
   background: none;
   box-shadow: none;
 }
-:root[data-finish="optic"] .o-start {
-  gap: 40px;
+/* "Get suggestions from your website": one sentence and one text action. */
+:root[data-finish="optic"]
+  .o-scroll:has(textarea[aria-label="Keywords"])
+  .o-start
+  .o-msg:has(> .o-ic)
+  > :is(.o-ic, h3) {
+  display: none;
+}
+:root[data-finish="optic"]
+  .o-scroll:has(textarea[aria-label="Keywords"])
+  .o-start
+  .o-msg:has(> .o-ic) {
+  place-items: start;
+  padding: 12px 0;
+  text-align: left;
+}
+:root[data-finish="optic"]
+  .o-scroll:has(textarea[aria-label="Keywords"])
+  .o-start
+  .o-msg:has(> .o-ic)
+  :is(p, .o-actions) {
+  margin: 0;
+  justify-content: flex-start;
+}
+:root[data-finish="optic"]
+  .o-scroll:has(textarea[aria-label="Keywords"])
+  .o-start
+  .o-msg:has(> .o-ic)
+  .o-btn-secondary {
+  height: 28px;
+  margin: 4px 0 0 -6px;
+  padding: 0 6px;
+  background: none;
+  box-shadow: none;
+  color: var(--pl-pine-ink);
+}
+:root[data-finish="optic"]
+  .o-scroll:has(textarea[aria-label="Keywords"])
+  .o-start
+  .o-msg:has(> .o-ic)
+  .o-btn-secondary:hover:not(:disabled) {
+  background: var(--pl-hover);
+  box-shadow: none;
 }
 
 /* ═══════════════ Dashboard ═══════════════ */
@@ -971,8 +1074,7 @@
   padding: 14px var(--o-pad) 12px;
 }
 :root[data-finish="optic"] .o-area-dashboard .o-dash-steps-head p {
-  margin-top: 0;
-  color: var(--pl-muted);
+  display: none;
 }
 :root[data-finish="optic"] .o-area-dashboard .o-dash-progress-sum {
   padding-top: 0;
@@ -991,10 +1093,10 @@
   padding: 6px var(--o-pad);
 }
 :root[data-finish="optic"] .o-area-dashboard .o-dash-step-ic {
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 20px;
   background: none;
-  box-shadow: inset 0 0 0 1px var(--pl-border);
+  box-shadow: none;
   color: var(--pl-muted);
 }
 /* The next step leads; the ones after it are quieter. */
@@ -1015,7 +1117,7 @@
   background: var(--pl-pine-ink);
 }
 :root[data-finish="optic"] .o-area-dashboard .o-dash-step-body {
-  padding-left: calc(var(--o-pad) + 40px);
+  padding-left: calc(var(--o-pad) + 32px);
 }
 :root[data-finish="optic"] .o-area-dashboard .o-dash-disclose-t {
   height: 40px;
@@ -1050,11 +1152,10 @@
     text-decoration-color: transparent;
   }
 }
-:root[data-finish="optic"]
-  .o-area-dashboard
-  .o-dash-pips
-  > i[data-state="done"] {
-  background: var(--pl-ink);
+:root[data-finish="optic"] .o-area-dashboard .o-dash-chart-empty {
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 :root[data-finish="optic"] .o-area-dashboard .o-dash-tabs {
   height: var(--o-h-md);
@@ -1064,17 +1165,27 @@
 :root[data-finish="optic"] .o-area-rank-tracking {
   /* Position bands, best to worst: deep teal, teal, sand, slate. */
   --rt-top3: var(--pl-teal-deep);
-  --rt-top10: var(--pl-teal-soft);
+  --rt-top10: var(--pl-teal);
   --rt-top20: var(--pl-sand);
   --rt-below20: var(--pl-slate);
   --rt-desktop: var(--pl-teal);
   --rt-mobile: var(--pl-sand);
   --rt-star: var(--pl-amber);
 }
-/* The keyword table is the page's working surface. */
-:root[data-finish="optic"] .o-area-rank-tracking .rt-keywords {
-  background: var(--pl-raised);
-  box-shadow: var(--pl-lift);
+/* The overview sits flat on the canvas, so the keyword table is the only
+   raised surface. */
+:root[data-finish="optic"] .o-area-rank-tracking .rt-overview {
+  background: none;
+  box-shadow: none;
+}
+:root[data-finish="optic"]
+  .o-area-rank-tracking
+  .rt-overview
+  :is(.o-ov-top, .o-trend-wrap) {
+  padding-inline: 0;
+}
+:root[data-finish="optic"] .o-area-rank-tracking .rt-overview .rt-movers {
+  padding-right: 0;
 }
 /* The control bar sits on the canvas: a toolbar, not another box. */
 :root[data-finish="optic"] .o-area-rank-tracking .o-search.rt-bar {
@@ -1160,6 +1271,40 @@
   --av-mention: var(--pl-teal);
   --av-citation: var(--pl-sand);
 }
+:root[data-finish="optic"] .o-area-ai-visibility .av-overview {
+  background: none;
+  box-shadow: none;
+}
+:root[data-finish="optic"]
+  .o-area-ai-visibility
+  .av-overview
+  :is(.o-ov-top, .o-trend-wrap) {
+  padding-inline: 0;
+}
+:root[data-finish="optic"] .o-area-ai-visibility .av-overview .av-models {
+  padding-right: 0;
+}
+/* A verdict is status: neutral text, no tint; the teal mention mark stays. */
+:root[data-finish="optic"]
+  .o-area-ai-visibility
+  .av-verdict[data-r="mentioned"],
+:root[data-finish="optic"]
+  .o-area-ai-visibility
+  .av-verdict[data-r="mentioned-cited"] {
+  background: var(--o-fill);
+  color: var(--pl-muted);
+}
+/* Topic group rows: no fill, 600 weight, a hairline above. */
+:root[data-finish="optic"] .o-area-ai-visibility .av-topic,
+:root[data-finish="optic"] .o-area-ai-visibility .o-tbody .av-topic:hover {
+  background: none;
+}
+:root[data-finish="optic"] .o-area-ai-visibility .av-topic {
+  box-shadow: inset 0 1px 0 var(--pl-hair);
+}
+:root[data-finish="optic"] .o-area-ai-visibility .av-topic-btn {
+  font-weight: 600;
+}
 :root[data-finish="optic"] .o-area-ai-visibility .av-sched[data-on] {
   background: var(--pl-green);
   box-shadow: none;
@@ -1196,6 +1341,7 @@
   .o-area-ai-visibility
   .av-overview:has(.pl-one-line)
   .av-models {
+  padding-inline: 0;
   box-shadow: inset 0 1px 0 var(--pl-hair);
 }
 :root[data-finish="optic"]
@@ -1213,6 +1359,21 @@
   li {
   padding-bottom: 0;
   box-shadow: none;
+}
+
+/* The status line's failure note: a 7px amber dot and neutral words. */
+:root[data-finish="optic"] .o-area-ai-visibility .av-status-warn {
+  color: var(--pl-muted);
+}
+:root[data-finish="optic"] .o-area-ai-visibility .av-status-warn::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  vertical-align: 1px;
+  border-radius: 50%;
+  background: var(--pl-amber);
 }
 
 /* ═══════════════ Settings ═══════════════ */

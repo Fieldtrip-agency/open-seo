@@ -196,10 +196,10 @@ export function TrackingOverview({
           ) : points.length > 1 ? (
             <VisibilityChart points={points} />
           ) : points.length === 1 ? (
-            // One run draws a dot, not a trend: one line until there are two.
+            // Runs group by day: one day draws a dot, not a trend.
             <p className="pl-one-line">
-              One run in this period, on {aiDay(points[0].time)}. The trend
-              shows from the second run.
+              Results are available for {aiDay(points[0].time)}. The trend
+              appears after checks on two different days.
             </p>
           ) : (
             <div className="o-chart-empty av-chart-empty">

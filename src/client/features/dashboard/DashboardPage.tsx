@@ -18,7 +18,6 @@ import {
   getDashboardOverview,
 } from "@/serverFunctions/dashboard";
 import { DashboardOnboarding } from "./DashboardOnboarding";
-import { DashboardSubtitle } from "./DashboardSubtitle";
 import { isAgentConnected } from "./dashboardSteps";
 import {
   DashboardAgentCard,
@@ -123,12 +122,6 @@ export function DashboardPage({
   return (
     <DashboardFrame
       title={activation.domain || "Dashboard"}
-      description={
-        <DashboardSubtitle
-          activation={activation}
-          audit={overview?.audit ?? null}
-        />
-      }
       tab={tab}
       onTabChange={onTabChange}
       actions={
@@ -250,14 +243,12 @@ export function DashboardPage({
 
 function DashboardFrame({
   title,
-  description,
   tab,
   onTabChange,
   actions,
   children,
 }: {
   title: string;
-  description?: React.ReactNode;
   tab: Tab;
   onTabChange?: (tab: Tab) => void;
   actions?: React.ReactNode;
@@ -266,9 +257,7 @@ function DashboardFrame({
   return (
     <div className="o-area-dashboard">
       <PageFrame
-        head={
-          <PageHead title={title} description={description} actions={actions} />
-        }
+        head={<PageHead title={title} actions={actions} />}
         band={<ViewTabs value={tab} onChange={onTabChange} />}
       >
         {children}

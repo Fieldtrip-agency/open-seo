@@ -1306,8 +1306,14 @@
 :root[data-finish="optic"] .o-area-ai-visibility .av-topic {
   box-shadow: inset 0 1px 0 var(--pl-hair);
 }
-/* The header row already draws a hairline under itself. */
-:root[data-finish="optic"] .o-area-ai-visibility .av-topic:first-child {
+/* Each topic row leads its own .av-group. Under the header, the topic's
+   hairline would double the header's line, so the first group drops it;
+   later groups keep it (it sits on upstream's .av-group + .av-group line). */
+:root[data-finish="optic"]
+  .o-area-ai-visibility
+  .o-thead
+  + .av-group
+  > .av-topic {
   box-shadow: none;
 }
 :root[data-finish="optic"] .o-area-ai-visibility .av-topic-btn {

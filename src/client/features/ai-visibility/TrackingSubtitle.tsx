@@ -27,13 +27,26 @@ export function TrackingSubtitle({
   if (!run || isRunPending(run))
     return <StatusLine run={run} tracker={tracker} />;
   const checkedAt = new Date(run.completedAt ?? run.createdAt);
+  const day = dayFormat.format(checkedAt);
+  // A run that collected nothing must not read as a fresh check: the
+  // results below are from an earlier run.
+  const runFailed = run.status === "failed";
   const failed =
     run.status === "partial" && run.failed > 0
       ? `${run.failed} ${run.failed === 1 ? "answer" : "answers"} failed`
       : null;
   return (
     <span className="pl-sub">
-      Last checked <b>{dayFormat.format(checkedAt)}</b>
+      {runFailed ? (
+        <span>
+          <span className="o-dot" data-tone="amber" aria-hidden />
+          Last run failed <b>{day}</b>
+        </span>
+      ) : (
+        <>
+          Last checked <b>{day}</b>
+        </>
+      )}
       {tracker?.enabled && tracker.nextCheckAt ? (
         <>
           {" · "}

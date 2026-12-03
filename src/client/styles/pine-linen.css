@@ -1157,6 +1157,10 @@
   background: none;
   box-shadow: none;
 }
+/* No gradients: the trend chart keeps its lines and drops the area fill. */
+:root[data-finish="optic"] .o-area-dashboard path[fill^="url(#dash-fill-"] {
+  fill: none;
+}
 :root[data-finish="optic"] .o-area-dashboard .o-dash-tabs {
   height: var(--o-h-md);
 }
@@ -1301,6 +1305,10 @@
 }
 :root[data-finish="optic"] .o-area-ai-visibility .av-topic {
   box-shadow: inset 0 1px 0 var(--pl-hair);
+}
+/* The header row already draws a hairline under itself. */
+:root[data-finish="optic"] .o-area-ai-visibility .av-topic:first-child {
+  box-shadow: none;
 }
 :root[data-finish="optic"] .o-area-ai-visibility .av-topic-btn {
   font-weight: 600;

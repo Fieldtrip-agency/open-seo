@@ -18,6 +18,8 @@
 @import "./optic/status.css";
 @import "./optic/plan-gate.css";
 @import "./optic/setup.css";
+/* Fork finish: Pine & Linen. Keep it the last import. */
+@import "./pine-linen.css";
 
 /* shadcn components here are built on Base UI. The shadcn variables below are
    the source of truth for theme colors. */

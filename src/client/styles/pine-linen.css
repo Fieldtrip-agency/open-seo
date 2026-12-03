@@ -1,0 +1,249 @@
+/* Pine & Linen: the fork's finish over Optic.
+
+   Imported last in app.css, so it wins by order at equal specificity. It
+   never edits optic.css or renames an o-* class: it re-points the --o-*
+   tokens and the shadcn variables, turns the glass off, and restyles the
+   shared o-* pieces. Page-level marks use pl-* classes:
+   - .pl-lift      the one working surface on a page
+   - .pl-recessed  a secondary or private sheet, canvas-coloured
+   - .pl-sub       a live page subtitle (one factual sentence)
+   - .pl-soon      imminent time, in pine ink
+
+   Rules of the system: one lifted surface per page; pine means action,
+   brand and imminent time, never status or a data series; no gradients,
+   glass, glow or bounce. */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-variable.woff2") format("woff2");
+}
+
+/* ═══════════════ Tokens ═══════════════ */
+:root[data-finish="optic"] {
+  /* Palette (light, dark). light-dark() follows color-scheme, which the
+     theme sets on <html>: light for openseo, dark for openseo-dark. */
+  --pl-canvas: light-dark(hsl(42 22% 95.5%), hsl(148 10% 8%));
+  --pl-sheet: light-dark(#fff, hsl(148 8% 11.5%));
+  --pl-raised: light-dark(#fff, hsl(148 8% 14%));
+  --pl-ink: light-dark(hsl(150 22% 11%), hsl(44 20% 91%));
+  --pl-muted: light-dark(hsl(148 9% 36%), hsl(145 7% 68%));
+  --pl-faint: light-dark(hsl(148 8% 41%), hsl(145 6% 56%));
+  --pl-border: light-dark(hsl(40 12% 88%), hsl(148 7% 20%));
+  --pl-hair: light-dark(hsl(40 12% 91%), hsl(148 7% 15.5%));
+  --pl-pine: light-dark(hsl(154 36% 24%), hsl(154 34% 36%));
+  --pl-pine-hover: light-dark(hsl(154 36% 19%), hsl(154 34% 41%));
+  --pl-pine-ink: light-dark(hsl(154 44% 28%), hsl(154 40% 64%));
+  --pl-green: light-dark(hsl(145 48% 34%), hsl(145 42% 56%));
+  --pl-amber: light-dark(hsl(32 82% 42%), hsl(36 80% 60%));
+  --pl-amber-text: light-dark(hsl(30 70% 32%), hsl(36 80% 66%));
+  --pl-rose: light-dark(hsl(4 62% 48%), hsl(4 70% 66%));
+  --pl-need-bg: light-dark(hsl(38 85% 92%), hsl(34 40% 16%));
+  --pl-need-fg: light-dark(hsl(30 70% 30%), hsl(36 85% 68%));
+  /* Data series. Never pine. */
+  --pl-teal: light-dark(hsl(190 32% 42%), hsl(190 30% 62%));
+  --pl-teal-deep: light-dark(hsl(190 40% 28%), hsl(190 34% 74%));
+  --pl-teal-soft: light-dark(hsl(190 28% 66%), hsl(190 22% 42%));
+  --pl-sand: light-dark(hsl(34 45% 55%), hsl(34 50% 64%));
+  --pl-slate: light-dark(hsl(148 5% 62%), hsl(145 4% 40%));
+
+  --pl-hover: light-dark(hsl(150 22% 11% / 0.035), hsl(44 20% 91% / 0.05));
+  /* A recessed track: a tint of ink in light, a shade below the surface in
+     dark, so the active item (a lighter sheet) reads on any surface. */
+  --pl-track: light-dark(hsl(150 22% 11% / 0.05), rgb(0 0 0 / 0.24));
+  --pl-seg-on: light-dark(#fff, hsl(148 7% 19.5%));
+
+  --pl-ring:
+    0 0 0 1px var(--pl-border),
+    0 1px 2px light-dark(rgb(20 30 22 / 0.04), rgb(0 0 0 / 0.2));
+  --pl-ring-hover:
+    0 0 0 1px color-mix(in srgb, var(--pl-muted) 34%, transparent),
+    0 1px 2px light-dark(rgb(20 30 22 / 0.05), rgb(0 0 0 / 0.2));
+  --pl-lift:
+    0 0 0 1px light-dark(hsl(40 12% 88% / 0.75), hsl(148 7% 22%)),
+    0 1px 2px light-dark(rgb(20 30 22 / 0.04), rgb(0 0 0 / 0.3)),
+    0 8px 24px -10px light-dark(rgb(20 30 22 / 0.14), rgb(0 0 0 / 0.7));
+  --pl-overlay:
+    0 0 0 1px var(--pl-border),
+    0 12px 32px -12px light-dark(rgb(20 30 22 / 0.2), rgb(0 0 0 / 0.65)),
+    0 2px 6px light-dark(rgb(20 30 22 / 0.06), rgb(0 0 0 / 0.3));
+  --pl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --pl-fast: 120ms;
+  --pl-draw: 220ms;
+
+  /* Optic's tokens, re-pointed */
+  --o-font:
+    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    "Helvetica Neue", Arial, sans-serif;
+  --o-r-panel: 10px;
+  --o-r-ctl: 8px;
+  --o-r-sm: 6px;
+  --o-r-xs: 4px;
+  --o-h-sm: 28px;
+  --o-h-md: 34px;
+  --o-row: 44px;
+  --o-t-xs: 12px;
+  --o-t-sm: 13px;
+  --o-t-md: 15px;
+  --o-t-lg: 19px;
+  --o-t-xl: 28px;
+
+  --o-ground: var(--pl-canvas);
+  --o-slab: var(--pl-sheet);
+  --o-slab-solid: var(--pl-sheet);
+  --o-raised: var(--pl-sheet);
+  --o-raised-hover: var(--pl-sheet);
+  --o-bar-face: var(--pl-sheet);
+  --o-bar-clear: var(--pl-sheet);
+  --o-float-face: var(--pl-raised);
+  --o-float-clear: var(--pl-raised);
+  --o-lz-face: var(--pl-seg-on);
+  --o-well: var(--pl-track);
+  --o-well-shade: transparent;
+  --o-well-lip: transparent;
+  --o-scrim: light-dark(hsl(150 22% 11% / 0.3), rgb(0 0 0 / 0.6));
+
+  --o-edge-hi: transparent;
+  --o-edge-lo: transparent;
+  --o-fresnel: transparent;
+  --o-sheen: transparent;
+  --o-caustic: transparent;
+  --o-outline: var(--pl-border);
+  --o-shade-1: light-dark(rgb(20 30 22 / 0.12), rgb(0 0 0 / 0.55));
+  --o-shade-2: light-dark(rgb(20 30 22 / 0.05), rgb(0 0 0 / 0.3));
+
+  --o-line: var(--pl-hair);
+  --o-line-2: var(--pl-border);
+  --o-ctl-edge: var(--pl-border);
+  --o-box-edge: color-mix(in srgb, var(--pl-muted) 60%, transparent);
+  --o-ink: var(--pl-ink);
+  --o-ink-2: var(--pl-muted);
+  --o-ink-3: var(--pl-faint);
+  --o-ink-4: light-dark(hsl(148 6% 66%), hsl(145 5% 34%));
+  --o-hover: var(--pl-hover);
+  --o-fill: var(--pl-track);
+  --o-ghost: var(--pl-hair);
+  --o-track: light-dark(hsl(150 22% 11% / 0.08), hsl(44 20% 91% / 0.1));
+  --o-field: var(--pl-sheet);
+
+  --o-accent: var(--pl-pine);
+  --o-acc-hi: var(--pl-pine);
+  --o-acc-lo: var(--pl-pine);
+  --o-acc-edge: transparent;
+  --o-acc-shadow: transparent;
+  --o-accent-text: var(--pl-pine-ink);
+  /* accent-line paints data (bars, the mention series) as well as controls,
+     so it is a data colour here; checkboxes and switches use pine below. */
+  --o-accent-line: var(--pl-teal);
+  --o-accent-tint: color-mix(in srgb, var(--pl-pine-ink) 12%, transparent);
+  --o-sel: var(--pl-hover);
+  --o-sel-hover: var(--pl-track);
+  --o-checked: light-dark(hsl(150 22% 11% / 0.03), hsl(44 20% 91% / 0.04));
+  --o-focus: color-mix(in srgb, var(--pl-pine-ink) 60%, transparent);
+
+  --o-warn: var(--pl-amber);
+  --o-warn-tint: color-mix(in srgb, var(--pl-amber) 10%, transparent);
+  --o-bad: var(--pl-rose);
+  --o-bad-tint: color-mix(in srgb, var(--pl-rose) 9%, transparent);
+  /* Info is neutral: pine never marks status. */
+  --o-info: var(--pl-muted);
+  --o-info-tint: var(--pl-track);
+  --o-good: var(--pl-green);
+
+  --o-bar: var(--pl-teal-soft);
+  --o-bar-on: var(--pl-teal);
+  --o-bar-out: var(--pl-track);
+  /* Keyword difficulty: four calm bands, no rainbow */
+  --o-kd-1: var(--pl-green);
+  --o-kd-2: var(--pl-sand);
+  --o-kd-3: var(--pl-amber);
+  --o-kd-4: var(--pl-rose);
+  --o-kd-1-text: var(--pl-green);
+  --o-kd-2-text: light-dark(hsl(34 45% 38%), hsl(34 50% 66%));
+  --o-kd-3-text: var(--pl-amber-text);
+  --o-kd-4-text: var(--pl-rose);
+  --o-intent-informational: var(--pl-teal);
+  --o-intent-commercial: var(--pl-sand);
+  --o-intent-transactional: var(--pl-green);
+  --o-intent-navigational: light-dark(hsl(260 18% 52%), hsl(260 22% 72%));
+  --o-intent-unknown: var(--pl-slate);
+
+  /* shadcn variables */
+  --foreground: var(--pl-ink);
+  --card: var(--pl-sheet);
+  --card-foreground: var(--pl-ink);
+  --popover: var(--pl-raised);
+  --popover-foreground: var(--pl-ink);
+  --primary: var(--pl-pine);
+  --primary-foreground: #fff;
+  --secondary: var(--pl-sheet);
+  --secondary-foreground: var(--pl-ink);
+  --muted: var(--pl-track);
+  --muted-foreground: var(--pl-muted);
+  --accent: var(--pl-hover);
+  --accent-foreground: var(--pl-ink);
+  --destructive: var(--pl-rose);
+  --success: var(--pl-green);
+  --warning: var(--pl-amber);
+  --info: var(--pl-muted);
+  --border: var(--pl-border);
+  --input: var(--pl-border);
+  --ring: var(--pl-pine-ink);
+  --chart-1: var(--pl-teal);
+  --chart-2: var(--pl-sand);
+  --chart-3: var(--pl-green);
+  --chart-4: var(--pl-slate);
+  --chart-5: light-dark(hsl(4 40% 60%), hsl(4 45% 70%));
+  --sidebar-foreground: var(--pl-ink);
+  --sidebar-accent: var(--pl-hover);
+  --sidebar-border: var(--pl-hair);
+  --sidebar-primary: var(--pl-pine);
+  --sidebar-ring: var(--pl-pine-ink);
+
+  --trend-grid-color: var(--pl-hair);
+  --trend-axis-color: var(--pl-faint);
+  --trend-tooltip-bg: var(--pl-raised);
+  --trend-tooltip-border: var(--pl-border);
+  --trend-tooltip-shadow: light-dark(rgb(20 30 22 / 0.1), rgb(0 0 0 / 0.4));
+
+  font-family: var(--o-font);
+  font-feature-settings: "cv11";
+}
+
+/* ═══════════════ Base ═══════════════ */
+:root[data-finish="optic"] body {
+  font-family: var(--o-font);
+  font-feature-settings: "cv11";
+}
+:root[data-finish="optic"] ::selection {
+  background: color-mix(in srgb, var(--pl-pine-ink) 22%, transparent);
+}
+
+/* ═══════════════ Glass off ═══════════════ */
+:root[data-finish="optic"] *,
+:root[data-finish="optic"] *::before,
+:root[data-finish="optic"] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* The sheen and Fresnel layer under thick glass and popups. */
+:root[data-finish="optic"]
+  :is(
+    .o-thick,
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="combobox-content"],
+    [data-slot="select-content"],
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="dropdown-menu-sub-content"]
+  )::before {
+  background: none;
+  box-shadow: none;
+}
+/* A cast shadow becomes the 1px ring. */
+:root[data-finish="optic"] .o-cast {
+  box-shadow: var(--pl-ring);
+}
